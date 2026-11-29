@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { devNull, tmpdir } from "node:os";
 import { join } from "node:path";
 import { PmClient } from "@unbrained/pm-cli/sdk";
 import { withoutGit } from "./fixtures.ts";
@@ -19,7 +19,8 @@ export async function syntheticCorpus(name = "pm-alpha") {
   await withoutGit(cwd, () => pm.init("demo", { defaults: true, agentGuidance: "skip" }));
   const rows = JSON.parse(readFileSync(new URL("./fixtures/evaluation.json", import.meta.url), "utf8")) as Record<string, string | string[]>[];
   for (const row of rows) await pm.create(row);
-  const { GIT_DIR: _gitDir, GIT_WORK_TREE: _gitTree, GIT_INDEX_FILE: _gitIndex, PM_PATH: _pmPath, ...env } = process.env;
+  // The corpus must own its config, refs, index and object database even when invoked by a Git hook.
+  const env = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: devNull };
   const git = (...args: string[]) => execFileSync("git", args, { cwd, env, encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
   git("init");
   git("remote", "add", "origin", `https://github.com/unbraind/${name}.git`);

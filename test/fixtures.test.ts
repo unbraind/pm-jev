@@ -1,12 +1,13 @@
 import { testTime } from "./support/time.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { devNull, tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { execFileSync } from "node:child_process";
 import { PmClient } from "@unbrained/pm-cli/sdk";
+import { syntheticCorpus } from "./evaluation-fixtures.ts";
 import { project, trackerSnapshot, withoutGit } from "./fixtures.ts";
 
 for (const [name, paths] of [["native", path], ["win32", path.win32]] as const) {
@@ -32,34 +33,48 @@ for (const [name, paths] of [["native", path], ["win32", path.win32]] as const) 
   });
 }
 
-for (const initialized of [false, true]) test(`project owns its temporary tracker inside a Git parent (tracker=${initialized})`, async () => {
+for (const initialized of [false, true]) test(`fixtures own their temporary trackers inside a Git parent (tracker=${initialized})`, async () => {
   const parent = mkdtempSync(path.join(tmpdir(), "jev-parent-"));
-  const keys = ["TMPDIR", "TMP", "TEMP", "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "PM_PATH", "GIT_COMMON_DIR"];
-  const saved = keys.map(key => [key, process.env[key]] as const);
+  const parentGit = path.join(parent, ".git");
+  const scope = {
+    TMPDIR: parent, TMP: parent, TEMP: parent, PM_PATH: path.join(parent, ".agents/pm"),
+    GIT_DIR: parentGit, GIT_WORK_TREE: parent, GIT_INDEX_FILE: path.join(parentGit, "custom-index"),
+    GIT_COMMON_DIR: parentGit, GIT_OBJECT_DIRECTORY: path.join(parentGit, "objects"),
+  };
+  const saved = Object.keys(scope).map(key => [key, process.env[key]] as const);
+  // Inspect each checkout independently of the repository scope inherited by the fixtures.
+  const env = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: "1" };
   try {
-    const env = { ...process.env };
-    for (const key of keys.slice(3)) delete env[key];
     execFileSync("git", ["init", parent], { env, stdio: "pipe" });
     if (initialized) {
-      const pm = new PmClient({ cwd: parent, pmRoot: path.join(parent, ".agents/pm"), noExtensions: true, author: "fixture" });
+      const pm = new PmClient({ cwd: parent, pmRoot: scope.PM_PATH, noExtensions: true, author: "fixture" });
       await withoutGit(parent, () => pm.init("parent", { defaults: true, agentGuidance: "skip" }));
       await pm.create({ type: "Task", title: "Parent sentinel" });
     }
     const before = trackerSnapshot(parent);
-    for (const key of keys.slice(0, 3)) process.env[key] = parent;
-    process.env.GIT_DIR = path.join(parent, ".git");
-    process.env.GIT_WORK_TREE = parent;
-    process.env.GIT_INDEX_FILE = path.join(parent, ".git/custom-index");
-    process.env.GIT_COMMON_DIR = path.join(parent, ".git");
-    process.env.PM_PATH = path.join(parent, ".agents/pm");
+    const entries = readdirSync(parent).sort();
+    Object.assign(process.env, scope);
+
     const fixture = await project();
     try {
       assert.equal(path.dirname(fixture.cwd), parent);
       assert.equal(fixture.pmRoot, path.join(fixture.cwd, ".agents/pm"));
       assert.ok(existsSync(path.join(fixture.pmRoot, "settings.json")));
       assert.equal((await fixture.pm.listAllComplete()).items.length, 0);
-      for (const key of keys.slice(3)) assert.equal(process.env[key], ["GIT_DIR", "GIT_COMMON_DIR"].includes(key) ? path.join(parent, ".git") : key === "GIT_WORK_TREE" ? parent : key === "GIT_INDEX_FILE" ? path.join(parent, ".git/custom-index") : path.join(parent, ".agents/pm"));
+      for (const [key, value] of Object.entries(scope)) assert.equal(process.env[key], value);
     } finally { fixture.dispose(); }
+    assert.deepEqual(readdirSync(parent).sort(), entries);
+    assert.deepEqual(trackerSnapshot(parent), before);
+
+    const corpus = await syntheticCorpus();
+    try {
+      assert.match(path.relative(parent, corpus.cwd).split(path.sep)[0], /^jev-evaluation-/);
+      assert.equal(corpus.pmRoot, path.join(corpus.cwd, ".agents/pm"));
+      const committed = execFileSync("git", ["--git-dir", path.join(corpus.cwd, ".git"), "show", "HEAD:.agents/pm/settings.json"], { cwd: corpus.cwd, env });
+      assert.deepEqual(committed, readFileSync(path.join(corpus.pmRoot, "settings.json")));
+      for (const [key, value] of Object.entries(scope)) assert.equal(process.env[key], value);
+    } finally { corpus.dispose(); }
+    assert.deepEqual(readdirSync(parent).sort(), entries);
     assert.deepEqual(trackerSnapshot(parent), before);
   } finally {
     for (const [key, value] of saved) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
