@@ -1,0 +1,21 @@
+id: pm-jev-github-21e139da0658-145
+title: "Isolate Git writes in prepare, release-attestation and source-diagnostic test checkouts"
+description: "GH issue #145: https://github.com/unbraind/pm-jev/issues/145 · author @unbraind · created 2026-11-29T09:19:45Z · updated 2026-11-29T09:19:45Z"
+type: Issue
+status: open
+priority: 2
+tags[2]: "gh:unbraind/pm-jev#145","github_author:unbraind"
+created_at: "2026-11-29T09:19:45Z"
+updated_at: "2026-11-29T09:20:06.918Z"
+author: pm-github
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-11-29T09:19:45Z"
+github_link_only: false
+github_number: 145
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-11-29T09:19:45Z"
+github_url: "https://github.com/unbraind/pm-jev/issues/145"
+body: "Three independent test fixtures in main at `423cc3b` invoke Git with the caller's repository environment. A separate disposable Git parent for each case supplied its own `.git` as `GIT_COMMON_DIR`, with `TMPDIR` below that parent. Each selected test passed while changing the parent.\n\n| Component | Selected test | Observed change |\n| --- | --- | --- |\n| `test/prepare-merge-driver.test.ts` | a full install registers every merge driver | Parent Git config hash changed |\n| `test/verify-release-publish-attestation.test.ts` | only a shebang naming a shell interpreter | Parent object database gained Git objects |\n| `test/source-diagnostics.test.ts` | git ls-tree missing tree path | Parent object database gained an empty tree and a commit |\n\nEach component should run fixture setup and subsequent Git commands in its own repository context. Verify local results with an independent Git process and compare the enclosing checkout before setup and after disposal. These fixtures exercise the npm prepare hook, release verifier and source diagnostics separately from the shared PM tracker fixtures in #116."

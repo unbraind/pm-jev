@@ -30,9 +30,15 @@ Companion specification: `pm-cli-website-flnt` (read only).
 
 The HTTP tests use a real in-process server and the official SDK, with the host's
 `createExtensionTestHarness` and real disposable projects initialized by `pm init`.
-Fixtures use the SDK workspace-only resolver so inherited PM_PATH cannot redirect them
-into the caller's tracker. Linked `pm test --run --progress` executions of coverage, live
-acceptance, and installation all pass in the supported schema context.
+At v0, fixtures ignored inherited `PM_PATH` but could still discover an enclosing
+Git checkout. The current fixtures initialize an explicit child tracker with Git
+discovery disabled. The evaluation corpus also creates its own Git repository
+and pins setup, commits and inspection to that repository with an isolated Git
+environment. If its Git directory is missing, those commands fail without
+discovering a parent checkout.
+
+The v0 linked `pm test --run --progress` runs passed coverage, live acceptance
+and installation in the supported schema context.
 
 They cover proposal-only behavior, probability-gated apply with one SDK update and
 receipt, configured/custom types, deterministic candidate ranking, all question
