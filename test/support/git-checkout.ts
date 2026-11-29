@@ -10,16 +10,27 @@ export function checkoutEnv(cwd: string): NodeJS.ProcessEnv {
   return { ...env, GIT_DIR: join(cwd, ".git"), GIT_WORK_TREE: cwd, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: "1" };
 }
 
+/** Update the native environment used by Git subprocesses whose caller omits an explicit env. */
+function applyGitEnv(source: NodeJS.ProcessEnv): void {
+  const keys = new Set([...Object.keys(process.env), ...Object.keys(source)]);
+  for (const key of keys) {
+    if (!/^git_/i.test(key)) continue;
+    const value = source[key];
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+}
+
 /** Run synchronous in-process consumers (and the Git processes they spawn) inside a fresh repository. */
 export function withGitCheckout<T>(prefix: string, use: (cwd: string) => T): T {
   const cwd = mkdtempSync(join(tmpdir(), prefix));
-  const previous = process.env;
+  const previous = { ...process.env };
   try {
-    process.env = checkoutEnv(cwd);
+    applyGitEnv(checkoutEnv(cwd));
     execFileSync("git", ["-c", "init.defaultBranch=main", "init", "-q"], { cwd });
     return use(cwd);
   } finally {
-    process.env = previous;
+    applyGitEnv(previous);
     rmSync(cwd, { recursive: true, force: true });
   }
 }

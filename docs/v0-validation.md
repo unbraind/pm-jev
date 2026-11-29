@@ -39,9 +39,9 @@ discovering a parent checkout.
 
 The prepare-hook, release-attestation and source-diagnostic fixtures also use
 their own Git repositories. Run `node --test test/git-checkout-isolation.test.ts`
-to exercise them inside an enclosing checkout. The tests read the merge drivers,
-staged contents and commit from the child, then compare the parent’s files and
-directory entries after the child is removed.
+on Node 22 and 26 to exercise them inside an enclosing checkout. The tests read
+the merge drivers, staged contents and commit from the child, then compare the
+parent’s files and directory entries after the child is removed.
 
 The v0 linked `pm test --run --progress` runs passed coverage, live acceptance
 and installation in the supported schema context.
