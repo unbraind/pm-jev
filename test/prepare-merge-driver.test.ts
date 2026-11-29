@@ -13,6 +13,7 @@ import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import test, { after } from "node:test";
+import { checkoutEnv, readLocalGit } from "./support/git-checkout.ts";
 
 // npm runs tests from the package root, which is also where it runs `prepare`.
 const root = process.cwd();
@@ -39,7 +40,7 @@ const declaredDrivers = [
 function checkout(name: string, pmOps: "absent" | "pinned" | "stale"): string {
   const directory = join(scratch, name);
   mkdirSync(join(directory, ".agents", "pm"), { recursive: true });
-  assert.equal(spawnSync("git", ["init", "-q"], { cwd: directory }).status, 0);
+  assert.equal(spawnSync("git", ["init", "-q"], { cwd: directory, env: checkoutEnv(directory) }).status, 0);
   writeFileSync(join(directory, "package.json"), JSON.stringify({ name, type: "module" }));
   copyFileSync(join(root, ".gitattributes"), join(directory, ".gitattributes"));
   copyFileSync(join(root, ".agents", "pm", "settings.json"), join(directory, ".agents", "pm", "settings.json"));
@@ -68,18 +69,13 @@ function stubPm(name: string, status: number, body = ""): string {
 
 /** Run the launcher as npm's `prepare` hook would: as the entry point, from `cwd`, with `path` as PATH. */
 function prepare(cwd: string, path: string): SpawnSyncReturns<string> {
-  return spawnSync(process.execPath, [launcher], { cwd, encoding: "utf8", env: { ...process.env, PATH: path } });
+  return spawnSync(process.execPath, [launcher], { cwd, encoding: "utf8", env: { ...checkoutEnv(cwd), PATH: path, npm_command: "ci" } });
 }
 
 /** The merge drivers registered in a checkout's LOCAL Git config, by name. */
 function registeredDrivers(cwd: string): string[] {
-  const config = spawnSync("git", ["config", "--local", "--name-only", "--get-regexp", "^merge\\..*\\.driver$"], {
-    cwd,
-    encoding: "utf8",
-  });
-  // git exits 1 when no key matches, which is a genuine "none registered".
-  assert.ok(config.status === 0 || config.status === 1, config.stderr);
-  return config.stdout.split("\n").filter(Boolean).map((key) => key.split(".")[1]).sort();
+  const keys = readLocalGit(cwd, ["config", "--local", "--name-only", "--list"]);
+  return keys.split("\n").filter(key => /^merge\..*\.driver$/.test(key)).map(key => key.split(".")[1]).sort();
 }
 
 test("a full install registers every merge driver .gitattributes declares", posixOnly, () => {
@@ -142,7 +138,7 @@ test("artifact prepare leaves Git config untouched and never resolves an install
       const result = spawnSync(process.execPath, [launcher], {
         cwd: directory,
         encoding: "utf8",
-        env: { ...process.env, PATH: hostPath, NODE_PATH: "", npm_command: command },
+        env: { ...checkoutEnv(directory), PATH: hostPath, NODE_PATH: "", npm_command: command },
       });
       assert.equal(result.status, 0, result.stderr);
       assert.equal(result.stderr, `npm ${command}: skipping merge-driver install during artifact creation\n`);

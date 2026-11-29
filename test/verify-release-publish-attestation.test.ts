@@ -18,15 +18,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { auditPublishAttestation, report, verify } from "pm-ops/attestation";
 
 import { auditPublishAttestation as launcherAudit, runIfMain, verify as launcherVerify } from "../scripts/verify-release-publish-attestation.ts";
+import { readLocalGit, withGitCheckout } from "./support/git-checkout.ts";
 
 const root = resolve(import.meta.dirname, "..");
 
@@ -165,16 +165,13 @@ test("the launcher runs only as the process entry point", () => {
  * @returns Whatever `use` returned.
  */
 function withTrackedFixture<T>(prefix: string, file: string, contents: string, use: (root: string) => T): T {
-  const fixture = mkdtempSync(resolve(tmpdir(), prefix));
-  try {
+  return withGitCheckout(prefix, fixture => {
     mkdirSync(resolve(fixture, dirname(file)), { recursive: true });
     writeFileSync(resolve(fixture, file), contents);
-    execFileSync("git", ["-c", "init.defaultBranch=main", "init", "-q"], { cwd: fixture });
     execFileSync("git", ["add", file], { cwd: fixture });
+    assert.equal(readLocalGit(fixture, ["show", `:${file}`]), contents);
     return use(fixture);
-  } finally {
-    rmSync(fixture, { recursive: true, force: true });
-  }
+  });
 }
 
 /**
