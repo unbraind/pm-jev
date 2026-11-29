@@ -6,8 +6,22 @@ status: open
 priority: 2
 tags[2]: "gh:unbraind/pm-jev#145","github_author:unbraind"
 created_at: "2026-11-29T09:19:45Z"
-updated_at: "2026-11-29T09:20:06.918Z"
+updated_at: "2026-11-29T13:21:41.911Z"
 author: pm-github
+comments[2]{created_at,author,text}:
+  "2026-11-29T13:15:02.661Z",codex-agent,"Reproduced on 2da970b with a fresh Git parent per case and only GIT_COMMON_DIR redirected. All three original tests passed. Prepare changed the parent configuration, the attestation shebang case added six objects, and the missing-tree case added two. Scope the fixture setup and all dependent commands to the child checkout, then compare parent bytes after disposal and independently inspect child state."
+  "2026-11-29T13:21:03.588Z",codex-agent,"Behavioral revert proof in a disposable copy: replaced only the body of checkoutEnv with return process.env, leaving the independent child reads and all six regression tests intact. The common-directory and explicit checkout/index variants both failed for all three suites (0/6). Prepare could not read the child-local config in two cases. Both attestation and both source-diagnostic cases detected altered parent bytes. With isolation restored the same six passed. The full targeted linked command passed 56/56 (zero skips). Typecheck, test compilation, lint, release identity and public provenance passed. Docstrings: 1142 declarations across 50 files. Duplication: 0 of 21683 lines. The remaining fixture Git writers already bind their repositories; no external component with this write defect was found."
+files[5]{path,scope}:
+  test/git-checkout-isolation.test.ts,project
+  test/prepare-merge-driver.test.ts,project
+  test/source-diagnostics.test.ts,project
+  test/support/git-checkout.ts,project
+  test/verify-release-publish-attestation.test.ts,project
+tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=1 test/git-checkout-isolation.test.ts test/prepare-merge-driver.test.ts test/source-diagnostics.test.ts test/verify-release-publish-attestation.test.ts test/identity-audit.test.ts test/release-identity.test.ts test/source-provenance.test.ts,project,600,codex-agent,"2026-11-29T13:18:04.123Z",local_mutation,fix/isolated-git-writes-in-test-checkouts
+docs[2]{path,scope,note}:
+  docs/v0-validation.md,project,Fixture isolation regression command and parent comparison
+  README.md,project,Development and release gate overview
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-11-29T09:19:45Z"

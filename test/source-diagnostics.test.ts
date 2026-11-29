@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { readLocalGit, withGitCheckout } from "./support/git-checkout.ts";
 import { inspectSource } from "../tracker-evaluation.ts";
 import { ghInspectionFailure, redactedSourceLine, sourceFailureDetail } from "../source-diagnostics.ts";
 
@@ -71,35 +72,27 @@ test("real gh executables classify failures and show only the redacted first std
   }
 });
 
-test("empty git repository reports rev-parse exit status and first stderr line", () => withCLocale(() => {
-  const cwd = mkdtempSync(join(tmpdir(), "jev-empty-git-"));
-  try {
-    execFileSync("git", ["init", "-q"], { cwd });
+test("empty git repository reports rev-parse exit status and first stderr line", () => withCLocale(() =>
+  withGitCheckout("jev-empty-git-", cwd => {
     assert.throws(() => inspectSource("git", ["rev-parse", "HEAD"], cwd), error => {
       assert.ok(error instanceof Error);
       assert.match(error.message, /git rev-parse HEAD exited with status 128\. stderr: fatal: ambiguous argument 'HEAD'/);
       assert.doesNotMatch(error.message, /[Ii]nstall|Use '--' to separate/);
       return true;
     });
-  } finally { rmSync(cwd, { recursive: true, force: true }); }
-}));
+  })));
 
-test("git repository without origin reports get-url exit status and stderr", () => withCLocale(() => {
-  const cwd = mkdtempSync(join(tmpdir(), "jev-no-origin-"));
-  try {
-    execFileSync("git", ["init", "-q"], { cwd });
+test("git repository without origin reports get-url exit status and stderr", () => withCLocale(() =>
+  withGitCheckout("jev-no-origin-", cwd => {
     assert.throws(() => inspectSource("git", ["remote", "get-url", "origin"], cwd), /git remote get-url origin exited with status 2\. stderr: error: No such remote 'origin'/);
-  } finally { rmSync(cwd, { recursive: true, force: true }); }
-}));
+  })));
 
-test("git ls-tree missing tree path reports the actual command failure", () => withCLocale(() => {
-  const cwd = mkdtempSync(join(tmpdir(), "jev-missing-tree-"));
-  try {
-    execFileSync("git", ["init", "-q"], { cwd });
+test("git ls-tree missing tree path reports the actual command failure", () => withCLocale(() =>
+  withGitCheckout("jev-missing-tree-", cwd => {
     execFileSync("git", ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.test", "commit", "--allow-empty", "-qm", "Synthetic empty tree"], { cwd });
+    assert.equal(readLocalGit(cwd, ["log", "-1", "--format=%s"]).trimEnd(), "Synthetic empty tree");
     assert.throws(() => inspectSource("git", ["ls-tree", "HEAD:missing"], cwd), /git ls-tree HEAD:missing exited with status 128\. stderr: fatal: Not a valid object name HEAD:missing/);
-  } finally { rmSync(cwd, { recursive: true, force: true }); }
-}));
+  })));
 
 for (const command of ["git", "tar", "gh"]) {
   test(`${command} non-executable tool reports EACCES instead of installation guidance`, () => {
