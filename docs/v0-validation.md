@@ -33,9 +33,12 @@ The HTTP tests use a real in-process server and the official SDK, with the host'
 At v0, fixtures ignored inherited `PM_PATH` but could still discover an enclosing
 Git checkout. The current fixtures initialize an explicit child tracker with Git
 discovery disabled. The evaluation corpus also creates its own Git repository
-and commits the child tracker with an isolated Git environment. The v0 linked
-`pm test --run --progress` runs passed coverage, live acceptance and
-installation in the supported schema context.
+and pins setup, commits and inspection to that repository with an isolated Git
+environment. If its Git directory is missing, those commands fail without
+discovering a parent checkout.
+
+The v0 linked `pm test --run --progress` runs passed coverage, live acceptance
+and installation in the supported schema context.
 
 They cover proposal-only behavior, probability-gated apply with one SDK update and
 receipt, configured/custom types, deterministic candidate ranking, all question

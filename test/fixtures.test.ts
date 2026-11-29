@@ -1,13 +1,14 @@
 import { testTime } from "./support/time.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { execFileSync } from "node:child_process";
 import { PmClient } from "@unbrained/pm-cli/sdk";
-import { syntheticCorpus } from "./evaluation-fixtures.ts";
+import { publicInspection, syntheticCorpus } from "./evaluation-fixtures.ts";
+import { readPublicCorpus } from "../tracker-evaluation.ts";
 import { project, trackerSnapshot, withoutGit } from "./fixtures.ts";
 
 for (const [name, paths] of [["native", path], ["win32", path.win32]] as const) {
@@ -40,12 +41,14 @@ for (const initialized of [false, true]) test(`fixtures own their temporary trac
     TMPDIR: parent, TMP: parent, TEMP: parent, PM_PATH: path.join(parent, ".agents/pm"),
     GIT_DIR: parentGit, GIT_WORK_TREE: parent, GIT_INDEX_FILE: path.join(parentGit, "custom-index"),
     GIT_COMMON_DIR: parentGit, GIT_OBJECT_DIRECTORY: path.join(parentGit, "objects"),
+    GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "remote.origin.url", GIT_CONFIG_VALUE_0: "https://example.test/ambient.git",
   };
   const saved = Object.keys(scope).map(key => [key, process.env[key]] as const);
   // Inspect each checkout independently of the repository scope inherited by the fixtures.
   const env = { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: "1" };
   try {
     execFileSync("git", ["init", parent], { env, stdio: "pipe" });
+    execFileSync("git", ["remote", "add", "origin", "https://example.test/parent.git"], { cwd: parent, env });
     if (initialized) {
       const pm = new PmClient({ cwd: parent, pmRoot: scope.PM_PATH, noExtensions: true, author: "fixture" });
       await withoutGit(parent, () => pm.init("parent", { defaults: true, agentGuidance: "skip" }));
@@ -70,8 +73,25 @@ for (const initialized of [false, true]) test(`fixtures own their temporary trac
     try {
       assert.match(path.relative(parent, corpus.cwd).split(path.sep)[0], /^jev-evaluation-/);
       assert.equal(corpus.pmRoot, path.join(corpus.cwd, ".agents/pm"));
-      const committed = execFileSync("git", ["--git-dir", path.join(corpus.cwd, ".git"), "show", "HEAD:.agents/pm/settings.json"], { cwd: corpus.cwd, env });
+      const gitDir = path.join(corpus.cwd, ".git");
+      const committed = execFileSync("git", ["--git-dir", gitDir, "show", "HEAD:.agents/pm/settings.json"], { cwd: corpus.cwd, env });
       assert.deepEqual(committed, readFileSync(path.join(corpus.pmRoot, "settings.json")));
+
+      const first = await readPublicCorpus(corpus.pmRoot, publicInspection);
+      assert.equal(first?.repository, "unbraind/pm-alpha");
+      assert.equal(first?.commit, execFileSync("git", ["--git-dir", gitDir, "rev-parse", "HEAD"], { cwd: corpus.cwd, env, encoding: "utf8" }).trim());
+      await corpus.pm.update("demo-bug", { title: "Updated child tracker" });
+      corpus.commit();
+      const second = await readPublicCorpus(corpus.pmRoot, publicInspection);
+      assert.notEqual(second?.commit, first?.commit);
+      assert.equal(second?.items.find(item => item.id === "demo-bug")?.title, "Updated child tracker");
+
+      const movedGitDir = path.join(corpus.cwd, "hidden-git");
+      renameSync(gitDir, movedGitDir);
+      try {
+        assert.throws(() => publicInspection("git", ["remote", "get-url", "origin"], corpus.cwd), /not a git repository/);
+        assert.throws(() => corpus.git("remote", "set-url", "origin", "https://example.test/unexpected.git"), /not a git repository/);
+      } finally { renameSync(movedGitDir, gitDir); }
       for (const [key, value] of Object.entries(scope)) assert.equal(process.env[key], value);
     } finally { corpus.dispose(); }
     assert.deepEqual(readdirSync(parent).sort(), entries);
