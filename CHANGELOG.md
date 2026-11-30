@@ -2,7 +2,9 @@
 
 ## 2026.11.29 - 2026-11-29
 
-No changes.
+### Dependencies
+
+- Bump the codeql-action group with 2 updates
 
 ## 2026.11.26 - 2026-11-27
 
