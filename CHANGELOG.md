@@ -4,7 +4,7 @@
 
 ### Dependencies
 
-- Bump the pm-toolchain group with 3 updates
+- Bump the pm-toolchain group with 3 updates ([#156](https://github.com/unbraind/pm-jev/pull/156))
 - Bump the dependencies group across 1 directory with 2 updates ([#155](https://github.com/unbraind/pm-jev/pull/155))
 - Bump the pm-toolchain group with 3 updates ([#154](https://github.com/unbraind/pm-jev/pull/154))
 
