@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 2026.12.4 - 2026-12-04
 
 ### Dependencies
 
-- Bump @unbrained/pm-cli
+- Bump @unbrained/pm-cli ([#160](https://github.com/unbraind/pm-jev/pull/160))
+- Bump @unbrained/pm-cli from 2026.11.28 to 2026.11.29 in the pm-toolchain group ([#159](https://github.com/unbraind/pm-jev/pull/159))
 
 ## 2026.11.29 - 2026-12-01
 
