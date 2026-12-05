@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Dependencies
+
+- Bump the pm-toolchain group with 2 updates ([#162](https://github.com/unbraind/pm-jev/pull/162))
+
 ## 2026.12.4 - 2026-12-04
 
 ### Dependencies
@@ -8,6 +14,11 @@
 - Bump @unbrained/pm-cli from 2026.11.28 to 2026.11.29 in the pm-toolchain group ([#159](https://github.com/unbraind/pm-jev/pull/159))
 
 ## 2026.11.29 - 2026-12-01
+
+### Fixed
+
+- Isolate Git writes in prepare, release-attestation and source-diagnostic test checkouts ([pm-jev-github-21e139da0658-145](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-145.toon))
+- Test fixture can initialize its enclosing Git checkout instead of its own temporary tracker ([pm-jev-github-21e139da0658-116](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-116.toon))
 
 ### Dependencies
 

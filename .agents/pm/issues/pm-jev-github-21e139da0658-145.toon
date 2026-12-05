@@ -1,13 +1,16 @@
 id: pm-jev-github-21e139da0658-145
 title: "Isolate Git writes in prepare, release-attestation and source-diagnostic test checkouts"
-description: "GH issue #145: https://github.com/unbraind/pm-jev/issues/145 · author @unbraind · created 2026-11-29T09:19:45Z · updated 2026-11-29T09:19:45Z"
+description: "GH issue #145: https://github.com/unbraind/pm-jev/issues/145 · author @unbraind · state reason completed · created 2026-11-29T09:19:45Z · updated 2026-11-29T13:48:57Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-jev#145","github_author:unbraind"
 created_at: "2026-11-29T09:19:45Z"
-updated_at: "2026-11-29T13:35:58.942Z"
+updated_at: "2026-12-05T12:13:34.616Z"
+closed_at: "2026-11-29T13:48:57Z"
+completed_at: "2026-11-29T13:48:57Z"
 author: pm-github
+release: v2026.11.29
 comments[4]{created_at,author,text}:
   "2026-11-29T13:15:02.661Z",codex-agent,"Reproduced on 2da970b with a fresh Git parent per case and only GIT_COMMON_DIR redirected. All three original tests passed. Prepare changed the parent configuration, the attestation shebang case added six objects, and the missing-tree case added two. Scope the fixture setup and all dependent commands to the child checkout, then compare parent bytes after disposal and independently inspect child state."
   "2026-11-29T13:21:03.588Z",codex-agent,"Behavioral revert proof in a disposable copy: replaced only the body of checkoutEnv with return process.env, leaving the independent child reads and all six regression tests intact. The common-directory and explicit checkout/index variants both failed for all three suites (0/6). Prepare could not read the child-local config in two cases. Both attestation and both source-diagnostic cases detected altered parent bytes. With isolation restored the same six passed. The full targeted linked command passed 56/56 (zero skips). Typecheck, test compilation, lint, release identity and public provenance passed. Docstrings: 1142 declarations across 50 files. Duplication: 0 of 21683 lines. The remaining fixture Git writers already bind their repositories; no external component with this write defect was found."
@@ -24,14 +27,15 @@ tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
 docs[2]{path,scope,note}:
   docs/v0-validation.md,project,Fixture isolation regression command and parent comparison
   README.md,project,Development and release gate overview
-github_close_reason: ""
-github_closed_at: ""
+close_reason: "Closed on GitHub as completed on 2026-11-29T13:48:57Z; closing PR https://github.com/unbraind/pm-jev/pull/149 (\"Isolate Git writes in temporary test checkouts\")"
+github_close_reason: "Closed on GitHub as completed on 2026-11-29T13:48:57Z; closing PR https://github.com/unbraind/pm-jev/pull/149 (\"Isolate Git writes in temporary test checkouts\")"
+github_closed_at: "2026-11-29T13:48:57Z"
 github_created_at: "2026-11-29T09:19:45Z"
 github_link_only: false
 github_number: 145
-github_release: ""
-github_state: open
-github_state_reason: unspecified
-github_updated_at: "2026-11-29T09:19:45Z"
+github_release: v2026.11.29
+github_state: closed
+github_state_reason: completed
+github_updated_at: "2026-11-29T13:48:57Z"
 github_url: "https://github.com/unbraind/pm-jev/issues/145"
 body: "Three independent test fixtures in main at `423cc3b` invoke Git with the caller's repository environment. A separate disposable Git parent for each case supplied its own `.git` as `GIT_COMMON_DIR`, with `TMPDIR` below that parent. Each selected test passed while changing the parent.\n\n| Component | Selected test | Observed change |\n| --- | --- | --- |\n| `test/prepare-merge-driver.test.ts` | a full install registers every merge driver | Parent Git config hash changed |\n| `test/verify-release-publish-attestation.test.ts` | only a shebang naming a shell interpreter | Parent object database gained Git objects |\n| `test/source-diagnostics.test.ts` | git ls-tree missing tree path | Parent object database gained an empty tree and a commit |\n\nEach component should run fixture setup and subsequent Git commands in its own repository context. Verify local results with an independent Git process and compare the enclosing checkout before setup and after disposal. These fixtures exercise the npm prepare hook, release verifier and source diagnostics separately from the shared PM tracker fixtures in #116."
