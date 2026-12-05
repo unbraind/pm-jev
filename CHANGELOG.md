@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.5 - 2026-12-05
+
+### Dependencies
+
+- Bump the pm-toolchain group with 2 updates ([#162](https://github.com/unbraind/pm-jev/pull/162))
+
 ## 2026.12.4 - 2026-12-04
 
 ### Dependencies
