@@ -15,6 +15,11 @@
 
 ## 2026.11.29 - 2026-12-01
 
+### Fixed
+
+- Isolate Git writes in prepare, release-attestation and source-diagnostic test checkouts ([pm-jev-github-21e139da0658-145](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-145.toon))
+- Test fixture can initialize its enclosing Git checkout instead of its own temporary tracker ([pm-jev-github-21e139da0658-116](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-116.toon))
+
 ### Dependencies
 
 - Bump the pm-toolchain group with 3 updates ([#156](https://github.com/unbraind/pm-jev/pull/156))
