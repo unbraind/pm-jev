@@ -1,13 +1,16 @@
 id: pm-jev-github-21e139da0658-116
 title: Test fixture can initialize its enclosing Git checkout instead of its own temporary tracker
-description: "GH issue #116: https://github.com/unbraind/pm-jev/issues/116 · author @unbraind · created 2026-11-14T17:02:27Z · updated 2026-11-14T17:02:27Z"
+description: "GH issue #116: https://github.com/unbraind/pm-jev/issues/116 · author @unbraind · state reason completed · created 2026-11-14T17:02:27Z · updated 2026-11-29T10:23:23Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-jev#116","github_author:unbraind"
 created_at: "2026-11-14T17:02:27Z"
-updated_at: "2026-11-29T09:45:48.674Z"
+updated_at: "2026-12-07T13:45:19.801Z"
+closed_at: "2026-11-29T10:23:23Z"
+completed_at: "2026-11-29T10:23:23Z"
 author: pm-github
+release: v2026.11.29
 comments[5]{created_at,author,text}:
   "2026-11-29T09:16:52.758Z",codex-agent,"Reproduced the reported revision with the pinned current SDK. With TMPDIR in a fresh Git parent, project() initialized the parent and left it there after disposal. With an initialized parent, initialization refused without force. Main already contains the plain-project fix and two parent regressions from #119. The adjacent syntheticCorpus fixture still redirected Git writes when it inherited GIT_COMMON_DIR: the disposable parent had 40 changed Git files, including config and 23 objects. Testing child commits and parent preservation for both fixtures."
   "2026-11-29T09:21:55.220Z",codex-agent,"Revert proof in a disposable copy: restoring only project() from the reported revision made both nested-parent cases fail (wrong root for empty, overwrite refusal for initialized). Restoring only the former Git environment in syntheticCorpus() also made both fail: independent Git could not read HEAD from the child repository. After restoration, the same two cases passed, including parent file hashes, top-level entries, inherited scope, and child disposal. Three separately reproduced test components are tracked in #145."
@@ -22,14 +25,15 @@ tests[2]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   "node --test --test-concurrency=1 --test-name-pattern=\"own their temporary trackers\" test/fixtures.test.ts",project,codex-agent,"2026-11-29T09:42:01.973Z",local_mutation,fix/test-fixture-own-temporary-tracker
 docs[1]{path,scope}:
   docs/v0-validation.md,project
-github_close_reason: ""
-github_closed_at: ""
+close_reason: "Closed on GitHub as completed on 2026-11-29T10:23:23Z; closing PR https://github.com/unbraind/pm-jev/pull/146 (\"Keep temporary tracker fixtures inside their own checkouts\")"
+github_close_reason: "Closed on GitHub as completed on 2026-11-29T10:23:23Z; closing PR https://github.com/unbraind/pm-jev/pull/146 (\"Keep temporary tracker fixtures inside their own checkouts\")"
+github_closed_at: "2026-11-29T10:23:23Z"
 github_created_at: "2026-11-14T17:02:27Z"
 github_link_only: false
 github_number: 116
-github_release: ""
-github_state: open
-github_state_reason: unspecified
-github_updated_at: "2026-11-14T17:02:27Z"
+github_release: v2026.11.29
+github_state: closed
+github_state_reason: completed
+github_updated_at: "2026-11-29T10:23:23Z"
 github_url: "https://github.com/unbraind/pm-jev/issues/116"
 body: "## Reproduced at `b06cfa5a6f7977f3d86c6c349c8fd1ce48a7bf05`\n\n[`test/fixtures.ts:31–35`](https://github.com/unbraind/pm-jev/blob/b06cfa5a6f7977f3d86c6c349c8fd1ce48a7bf05/test/fixtures.ts#L31-L35) creates a temporary child directory, then passes `resolveImplicitPmRoot(cwd)` to `PmClient.init`. The [existing fixture goal](https://github.com/unbraind/pm-jev/blob/b06cfa5a6f7977f3d86c6c349c8fd1ce48a7bf05/.agents/pm/features/pm-jev-0q58.toon) is a fresh isolated tracker, even with inherited configuration. This is distinct from its covered `PM_PATH` override.\n\nUsing Linux, Node 24.22.1, Git 2.52.0 and locked npm PM CLI 2026.11.14, I created a disposable Git repository `outer` and a `jev-test-*` child inside it. With the helper's exact resolution/init sequence, the SDK created `outer/.agents/pm/settings.json`; no tracker was initialized in the child. With a tracker already initialized in `outer`, the same sequence refused without `--force`. No real checkout or provider was touched. The SDK is performing its intended ancestor discovery; the test fixture's assumption is the defect, and it is not attributed to the dependency bump.\n\nIn a marked temporary parent, the pristine focused agent-UX and evaluation suites passed 4/21 (17 setup failures). In the isolated copy, changing only the fixture to explicitly own its child tracker root restored 21/21; production source was unchanged.\n\n## Acceptance\n- Place `TMPDIR` inside disposable Git parents both with and without an initialized tracker. The helper creates and removes only its own child tracker; the initialized parent stays byte-identical and the empty parent remains tracker-free.\n- Retain the existing inherited-`PM_PATH` regression and run the focused agent-UX/evaluation tests. Do not change SDK implicit discovery or loosen overwrite protection to make the tests pass."
