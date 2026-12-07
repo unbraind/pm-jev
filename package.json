@@ -92,9 +92,9 @@
     "@unbrained/pm-cli": ">=2026.10.25"
   },
   "devDependencies": {
-    "@babel/eslint-parser": "8.1.2",
+    "@babel/eslint-parser": "8.1.5",
     "@babel/parser": "^8.0.7",
-    "@babel/plugin-syntax-typescript": "8.0.3",
+    "@babel/plugin-syntax-typescript": "8.1.5",
     "@babel/types": "^8.0.6",
     "@toon-format/toon": "4.4.0",
     "@types/node": "26.6.11",
