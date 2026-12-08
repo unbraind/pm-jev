@@ -6,12 +6,15 @@ status: open
 priority: 2
 tags[1]: "gh:unbraind/pm-jev#169"
 created_at: "2026-12-08T14:46:31.606Z"
-updated_at: "2026-12-08T14:48:41.717Z"
+updated_at: "2026-12-08T14:55:55.410Z"
 author: codex-sol
-comments[2]{created_at,author,text}:
+comments[4]{created_at,author,text}:
   "2026-12-08T14:46:36.052Z",codex-sol,"On December 8, 2026, the npm registry latest tag pointed to pm-jev 2026.12.5. Replace the first-release notice with registry and local dependency activation. Checked the host SDK and Node.js requirements in manifest.json and package.json. Preserve maintainer verification instructions for future releases."
   "2026-12-08T14:48:39.357Z",codex-sol,"The live 2026.12.5 npm tarball still says the first npm release is pending. Restoring only README.md from main failed the packed README assertion before host activation (0/1). The edited README passed the packed docs checks, including the offline npx and Bun commands. All 38 linked tests passed with zero skips, along with lint, typecheck, and changelog check. The October v0 validation remains historical and links to current install instructions. Exact-head PR CI verifies the rest."
-files[3]{path,scope}:
+  "2026-12-08T14:54:43.609Z",codex-sol,Review thread 4842603241 caught a shipped admission guide link targeting the removed installation heading. Update the relative README link and assert the target and heading in the existing packed documentation test.
+  "2026-12-08T14:55:52.875Z",codex-sol,"The shipped admission guide now links to the current README install heading. Restoring only the old guide while retaining the README and test failed at the packed link assertion (0/1). With the fixed guide restored, all 38 linked tests passed with zero skips, along with lint, typecheck, and changelog check. This addresses review thread 4842603241; exact-head CI must run again."
+files[4]{path,scope}:
+  docs/decision-admission.md,project
   docs/v0-validation.md,project
   README.md,project
   test/admission-docs-install.test.ts,project
@@ -45,7 +48,8 @@ tests[4]:
       created_at: "2026-12-08T14:47:28.581Z"
       source_kind: local_mutation
       source_ref: docs/published-readme-1208
-docs[2]{path,scope}:
+docs[3]{path,scope}:
+  docs/decision-admission.md,project
   docs/v0-validation.md,project
   README.md,project
 github_number: 169

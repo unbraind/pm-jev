@@ -5,7 +5,7 @@ question prompts before invoking the official TypeSafe SDK. `pm jev admit`
 performs the same check without inference or tracker mutations:
 
 Run these commands from the project directory after [installing and registering
-pm-jev](../README.md#install-and-check). The batch path points into the installed
+pm-jev](../README.md#install-and-activate). The batch path points into the installed
 package; no repository checkout or copied example is needed. Configure a local
 Ollama endpoint with the supported model as described below.
 

@@ -44,12 +44,14 @@ test("documented admission commands run unchanged through npx and bunx against o
     assert.doesNotMatch(readme, /has not been published|unreleased package|first npm release is pending|once published/iu, "packed README must not describe a pending first release");
     assert.match(readme, /`pm-jev` is published on npm/u);
     assert.match(readme, /pm package install npm:pm-jev/u);
+    const guide = readFileSync(join(local, "node_modules/pm-jev/docs/decision-admission.md"), "utf8");
+    assert.match(guide, /\]\(\.\.\/README\.md#install-and-activate\)/u, "packed admission guide must link to the current README installation section");
+    assert.match(readme, /^## Install and activate$/mu);
     const lock = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8")) as { packages: Record<string, { version: string }> };
     const host = JSON.parse(readFileSync(join(local, "node_modules/@unbrained/pm-cli/package.json"), "utf8")) as { version: string };
     assert.equal(host.version, lock.packages["node_modules/@unbrained/pm-cli"].version);
     await execute("npx", ["--no-install", "pm", "init", "synthetic", "--defaults", "--agent-guidance", "skip"], { cwd: local, env, timeout: testTime(120000) });
     await execute("npx", ["--no-install", "pm", "package", "install", "./node_modules/pm-jev"], { cwd: local, env, timeout: testTime(120000) });
-    const guide = readFileSync(join(local, "node_modules/pm-jev/docs/decision-admission.md"), "utf8");
     const block = guide.match(/```sh\n([\s\S]*?)\n```/); assert.ok(block);
     const commands = block[1].split("\n");
     assert.equal(commands.length, 4);
