@@ -28,6 +28,7 @@ test("documented admission commands run unchanged through npx and bunx against o
   const env = { PM_JEV_BASE_URL: server.url, PM_JEV_MODEL: "tev1:4b", PM_GLOBAL_PATH: join(scratch, "global"),
     NPM_CONFIG_OFFLINE: "true", NPM_CONFIG_REGISTRY: "http://127.0.0.1:1", NPM_CONFIG_CACHE: join(scratch, "npm-cache"), PM_AUTHOR: "fixture", PATH: process.env.PATH,
     BUN_INSTALL_CACHE_DIR: join(scratch, "bun-cache"), HOME: scratch, PM_TELEMETRY_OPT_OUT: "1",
+    PM_TELEMETRY_DISABLED: "1", PM_SENTRY_DISABLED: "1",
     SystemRoot: process.env.SystemRoot, ComSpec: process.env.ComSpec, USERPROFILE: scratch, TEMP: scratch, TMP: scratch,
     NPM_CONFIG_USERCONFIG: devNull, TMPDIR: scratch, GIT_CEILING_DIRECTORIES: scratch, npm_config_userconfig: devNull };
   try {
@@ -39,6 +40,10 @@ test("documented admission commands run unchanged through npx and bunx against o
     const local = join(scratch, "consumer"); mkdirSync(local);
     writeFileSync(join(local, "package.json"), JSON.stringify({ private: true, type: "module" }));
     await unpackOfflineConsumer(root, local, archive);
+    const readme = readFileSync(join(local, "node_modules/pm-jev/README.md"), "utf8");
+    assert.doesNotMatch(readme, /has not been published|unreleased package|first npm release is pending|once published/iu, "packed README must not describe a pending first release");
+    assert.match(readme, /`pm-jev` is published on npm/u);
+    assert.match(readme, /pm package install npm:pm-jev/u);
     const lock = JSON.parse(readFileSync(join(root, "package-lock.json"), "utf8")) as { packages: Record<string, { version: string }> };
     const host = JSON.parse(readFileSync(join(local, "node_modules/@unbrained/pm-cli/package.json"), "utf8")) as { version: string };
     assert.equal(host.version, lock.packages["node_modules/@unbrained/pm-cli"].version);
@@ -73,7 +78,7 @@ test("documented admission commands run unchanged through npx and bunx against o
     assert.deepEqual(receipts, new Array(bunAvailable ? 4 : 2).fill(receipts[0]));
     assert.deepEqual(trackerSnapshot(join(local, ".agents/pm")), before); assert.equal(server.requests.length, 0);
     const example = commands[0];
-    assert.ok(readFileSync(join(local, "node_modules/pm-jev/README.md"), "utf8").includes(`\`${example}\``));
+    assert.ok(readme.includes(`\`${example}\``));
     const help = await execute("npx", ["--no-install", "pm", "jev", "admit", "--help"], { cwd: local, env, timeout: testTime(120000) });
     assert.ok(help.stdout.includes(example));
     await assert.rejects(execute("npx", ["--no-install", "pm", "jev", "admit", "--batch", "missing.json", "--json"], { cwd: local, env, timeout: testTime(120000) }), error => {

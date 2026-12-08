@@ -2,7 +2,7 @@
 
 Typed, local-first System One decisions for [pm-cli](https://github.com/unbraind/pm-cli)
 items, using the official [TypeSafe JavaScript SDK](https://docs.typesafe.ai/sdk/javascript).
-This is the v0 development slice; it has not been published. Companion specification:
+Companion specification:
 `pm-cli-website-flnt`. Project management is context management: supply relevant item
 state, ask independent typed questions, and keep authorization and arithmetic in code.
 
@@ -11,63 +11,68 @@ model, not a coding or text-generation model. Code handles candidate ranking, pr
 mapping, probability thresholds, retries, deadlines and pm history. TypeSafe's RLCD
 training is separate from the pm-rl evaluation work.
 
-## Install and release approval
+`pm-jev` is published on npm. On December 8, 2026, the registry's
+`latest` tag pointed to [version 2026.12.5](https://www.npmjs.com/package/pm-jev/v/2026.12.5).
 
-The first npm release is pending the maintainer's interactive bootstrap. After
-that first publish, the maintainer configures npm trusted publishing for
-`release.yml` and sets the repository variable `PM_RELEASE_APPROVED` to `true`.
-The daily workflow and manual dispatch both require this variable and `main`.
-Publishing uses OIDC with provenance; no stored npm token is needed.
+## Install and activate
 
-Once published, install the package and compatible pm host, then activate the
-extension in an initialized pm project:
+Use the `@unbrained/pm-cli` host SDK `>=2026.10.25` and Node.js `>=22.18.0`.
+Run activation commands from an initialized pm project (`pm init`).
+With a compatible host already installed, activate directly from the registry:
 
 ```sh
-npm install pm-jev @unbrained/pm-cli
-npx --no-install pm package install ./node_modules/pm-jev
-
-bun add pm-jev @unbrained/pm-cli
-bunx --bun --no-install pm package install ./node_modules/pm-jev
-
 pm package install npm:pm-jev
 pm jev --help
 ```
 
-The package exports its SDK through `main` and `types` and registers commands
-with pm. It has no standalone `bin`: use `npx pm` or `bunx --bun pm` through
-the installed host. npm/Bun dependency installation alone does not activate it.
-
-## Install and check
-
-Requirements: Node 22.18 or newer, pm-cli 2026.10.10 or newer, and Ollama with a
-decision-capable model and the `/v1/systemone` API. Bun is also supported.
-
-From a built local checkout, install into a scratch or existing pm project:
+To install both packages as local dependencies, then activate the extension,
+choose npm or Bun:
 
 ```sh
-npm install
-npm run build
-npm pack --ignore-scripts
-# In the destination pm project, install the archive directly:
-pm install ./pm-jev-2026.10.5.tgz
+npm install "@unbrained/pm-cli@>=2026.10.25" pm-jev
+npx --no-install pm package install ./node_modules/pm-jev
+
+bun add "@unbrained/pm-cli@>=2026.10.25" pm-jev
+bunx --bun --no-install pm package install ./node_modules/pm-jev
+```
+
+To run the host without adding it as a project dependency, use npx or bunx:
+
+```sh
+npx --package "@unbrained/pm-cli@>=2026.10.25" pm package install npm:pm-jev
+bunx --bun --package "@unbrained/pm-cli@>=2026.10.25" pm package install npm:pm-jev
+```
+
+`pm-jev` exports an SDK and has no standalone executable. Run npx or bunx
+against the pm host. Installing the npm package alone does not activate it.
+
+For local inference, run Ollama with a decision-capable model and the
+`/v1/systemone` API. Pull the default model if needed:
+
+```sh
+ollama pull tev1:4b
 pm jev doctor
 pm --json jev models
 ```
 
-Pull the default model if needed:
+## Test a locally packed build
+
+To verify a build from this checkout instead of the published package:
 
 ```sh
-ollama pull tev1:4b
+npm ci
+npm run build
+npm pack --ignore-scripts
+# In an initialized consuming project, substitute the version in the emitted filename:
+npm install ./pm-jev-VERSION.tgz "@unbrained/pm-cli@>=2026.10.25"
+npx --no-install pm package install ./node_modules/pm-jev
+npx --no-install pm jev doctor
 ```
 
-pm-jev exports a library and a pm extension, with no standalone executable. npm and
-Bun consumers can import `pm-jev`; commands run through the host executable with
-`npx --no-install pm jev …` or `bunx --no-install pm jev …` when pm is installed.
-Use `bunx --bun --no-install pm jev …` to force a native Bun host run; bare
-`bunx` may follow pm's Node shebang.
-The host installs and activates the packed extension, including its dependencies.
-For a library consumer, use `npm install ./pm-jev-2026.10.5.tgz` or
-`bun add ./pm-jev-2026.10.5.tgz` with a compatible pm host installed in that project.
+Bun consumers can use `bun add` with that archive and compatible host,
+then activate with `bunx --bun --no-install pm package install ./node_modules/pm-jev`.
+Native Bun host examples use `--bun` because bare bunx may follow pm's Node shebang.
+
 Use the host-owned `--json` global flag; pm-jev declares no competing JSON flag.
 Default text/TOON decisions round probabilities, confidence and scores to three decimals.
 Choices show the top three options plus the chosen option when needed, with
@@ -884,20 +889,17 @@ check every function, callback and export. CI checks Node 22/26, lint, duplicati
 coverage, pm health, package contents, production dependencies, changelog and publication
 attestation, plus Bun dependency installation. CodeQL and Dependabot workflows are included.
 
-`test:live` calls the real local tev1 model for triage, dedupe, mixed ask, positive gate
-and secret/clean safety gates using synthetic data. `test:install` installs packed artifacts with
-npm and Bun, installs a local directory extracted from the packed artifact with `pm install` into a scratch project,
-then runs real triage through npx/bunx and checks a negative CLI gate's JSON/exit status.
-Both need local Ollama and run separately from CI, whose runners have no Ollama model.
+`test:live` calls the real local tev1 model for triage, dedupe, mixed ask,
+positive gate and secret/clean safety gates using synthetic data. It requires
+Ollama and runs separately from CI. `test:install` exercises library imports
+with npm and Bun, activates the tarball directly with `pm install`, and runs
+host triage through npx and bunx against a deterministic local HTTP fixture.
 See [the v0 validation receipt](docs/v0-validation.md) for measured evidence.
 
 The daily release workflow generates CHANGELOG.md and release notes with pm-changelog.
 Generation and drift checks include closed and in-progress implementations;
 tracker closure remains the orchestrator's verification step.
-Scheduled and manual release runs are disabled in code by default. After approving the
-first publish and configuring npm trusted publishing, the owner enables releases by
-setting the repository variable `PM_RELEASE_APPROVED` to `true`. The main-branch
-gate remains required. Dependency installation, builds, checks and packing run with
+Dependency installation, builds, checks and packing run with
 `contents: read` and no persisted checkout credentials. The publishing job downloads
 the verified tarball, runs no repository scripts or package dependency installation,
 and uses npm OIDC. Git credentials are provided only to push steps; protected release
@@ -989,13 +991,6 @@ Validation: [public tracker receipt evidence](docs/partial-receipt-evidence.json
 
 Every workflow job granted write permissions, including CodeQL, Dependabot and
 reusable workflow calls, requires the exact repository `unbraind/pm-jev`.
-The approval variable controls GitHub releases; it does not impose a local npm
-publishing hold. Maintainers run the prepublish checks and authenticate with npm
-for local publication. The first local publish uses `--provenance=false`; daily
-GitHub OIDC releases keep provenance enabled.
-A maintainer enables the disabled workflow after merge with
-`gh workflow enable release.yml --repo unbraind/pm-jev`. Workflow activation is
-manual; the package does not install an automatic setup workflow.
 
 ## Calibration drift sentries
 
