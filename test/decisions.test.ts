@@ -161,7 +161,17 @@ test("provider settings refuse every external command before any HTTP request", 
 test("local defaults, settings edge cases and bounded state stay deterministic", async () => {
   const fixture = await project();
   try {
-    for (const text of ["null", "[]", "{broken", '{}', '{"jev":null}', '{"jev":[]}', '{"jev":{"model":"  ","provider":"  ","timeout_ms":{},"min_confidence":"invalid","gate_threshold":false}}']) {
+    for (const [text, message] of [
+      ["null", /settings\.json is not a JSON object/],
+      ["[]", /settings\.json is not a JSON object/],
+      ["{broken", /settings\.json is not a JSON object/],
+      ['{"jev":null}', /Settings section "jev" is invalid/],
+      ['{"jev":[]}', /Settings section "jev" is invalid/],
+    ] as const) {
+      writeFileSync(getSettingsPath(fixture.pmRoot), text);
+      await assert.rejects(resolveJevEndpoint(fixture.pmRoot, { PM_JEV_MODEL: "explicit" }), message);
+    }
+    for (const text of ['{}', '{"jev":{"model":"  ","provider":"  ","timeout_ms":{},"min_confidence":"invalid","gate_threshold":false}}']) {
       writeFileSync(getSettingsPath(fixture.pmRoot), text);
       const resolved = await resolveJevEndpoint(fixture.pmRoot, {});
       assert.equal(resolved.config.model, "tev1:4b");

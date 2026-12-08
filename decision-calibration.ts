@@ -2,7 +2,7 @@ import { ollamaModelName } from "./ollama-model.ts";
 import { acceptsThreshold } from "./threshold.ts";
 import { compareExact, displayRatio, precisionMeets } from "./exact.ts";
 import { createHash } from "node:crypto";
-import { getSettingsPath, readFileIfExists } from "@unbrained/pm-cli/sdk";
+import { asRecordOrNull, readSettingsSection } from "@unbrained/pm-cli/sdk";
 import type { ExemplarSetting } from "./exemplar-retrieval.ts";
 import { assertPublicProvenance } from "./source-provenance.ts";
 import type { LocalProvenance } from "./source-provenance.ts";
@@ -211,19 +211,25 @@ export function calibrateObservations(task: EvaluationTask, model: string, diges
     ...(exemplars === undefined ? {} : { exemplars }),
     calibration_repositories: split.calibration, validation_repositories: split.validation, data, observations_sha256: evidenceHash(rows), channels };
 }
-/** Read package-private settings through the SDK; normalized host settings intentionally omit them. */
-export async function readOpaqueJevSettings(pmRoot: string): Promise<Record<string, unknown>> {
-  const raw = await readFileIfExists(getSettingsPath(pmRoot));
-  let settings: unknown;
-  try { settings = JSON.parse(raw ?? "{}"); } catch { return {}; }
-  if (typeof settings !== "object" || settings === null) return {};
-  const section = (settings as { jev?: unknown }).jev;
-  return typeof section === "object" && section !== null ? section as Record<string, unknown> : {};
+/** Validate the section containers while leaving field interpretation to their consumers. */
+export function validateJevSettingsSection(value: unknown): Record<string, unknown> {
+  const section = asRecordOrNull(value);
+  if (section === null) throw new Error("jev must be a JSON object in settings.json.");
+  if (section.calibrations !== undefined && asRecordOrNull(section.calibrations) === null) {
+    throw new Error("jev.calibrations must be a JSON object in settings.json.");
+  }
+  return section;
+}
+
+/** Read the package-owned settings and their revision; only absence uses the empty default. */
+export async function readJevSettingsSection(workspace: string) {
+  const section = await readSettingsSection(workspace, "jev", { validate: validateJevSettingsSection, defaultValue: {} });
+  return { ...section, value: section.value! };
 }
 
 /** Read and validate the task/model calibration without exposing other project settings. */
 export async function readCalibration(pmRoot: string, task: EvaluationTask, model: string, exemplars?: ExemplarSetting): Promise<CalibrationReceipt | undefined> {
-  const section = await readOpaqueJevSettings(pmRoot);
+  const { value: section } = await readJevSettingsSection(pmRoot);
   const record = (section.calibrations as Record<string, CalibrationReceipt> | undefined)?.[calibrationKey(task, model, exemplars)];
   if (record?.version !== EVALUATION_VERSION || record.task !== task || record.model !== model) return undefined;
   // The exemplar setting is channel identity: a receipt fitted under one setting never applies to another.

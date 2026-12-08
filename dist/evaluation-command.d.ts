@@ -122,67 +122,14 @@ declare function evaluate(ctx: CommandHandlerContext, calibrate: boolean, readCo
     settings_write: {
         changed: boolean;
         reason: string;
-    };
-} | {
-    provenance?: "local-unverified" | undefined;
-    version: string;
-    task: EvaluationTask;
-    model: string;
-    model_digest: string;
-    seed: string;
-    model_calls: number;
-    sampled_examples: number;
-    eligible_examples: number;
-    retrieval_misses: number;
-    skipped: string[];
-    mean_latency_ms: number;
-    tokens: {
-        input: number | null;
-        output: number | null;
-        mean_input: number | null;
-        mean_output: number | null;
-        unknown_calls: number;
-        unknown_input_calls: number;
-        unknown_output_calls: number;
-    };
-    metrics: {
-        [k: string]: import("./decision-calibration.ts").Reliability;
-    };
-    observations: Observation[];
-    retrieval?: {
-        mode: import("./exemplar-retrieval.ts").RetrievalMode;
-        count: number;
-        token_budget: number;
-        embedding_model: string | null;
-        embedding_available: boolean | null;
-        embedding_fallbacks: number;
-        empty_retrievals: number;
-        reused_baseline_calls: number;
-        budget_clamped_examples: number;
-        mean_exemplars: number;
-    } | undefined;
-    exemplar_metrics?: {
-        [k: string]: import("./decision-calibration.ts").Reliability;
-    } | undefined;
-    baselines?: {
-        [k: string]: {
-            majority: {
-                abstained: number;
-                reliability: import("./decision-calibration.ts").Reliability;
-            };
-            knn: {
-                abstained: number;
-                reliability: import("./decision-calibration.ts").Reliability;
-            };
-        };
-    } | undefined;
-    exemplar_observations?: Observation[] | undefined;
-    calibration: import("./decision-calibration.ts").CalibrationReceipt;
-    settings_write: {
+    } | {
+        section: string;
         changed: boolean;
+        previous_revision: string | null;
+        revision: string | null;
+        reason?: undefined;
         dry_run: boolean;
         replayed: boolean;
-        preview?: import("@unbrained/pm-cli/sdk").PmSettings;
     };
 }>;
 /** Typed completed evaluation or private interruption envelope returned by the host SDK. */

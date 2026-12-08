@@ -140,8 +140,15 @@ export declare function repositorySplit(repositories: readonly string[], seed: s
 };
 /** Fit channels and freeze candidate thresholds before inspecting validation outcomes. */
 export declare function calibrateObservations(task: EvaluationTask, model: string, digest: string, rows: readonly Observation[], seed: string, target: number, exemplars?: ExemplarSetting, localUnverified?: boolean): CalibrationReceipt;
-/** Read package-private settings through the SDK; normalized host settings intentionally omit them. */
-export declare function readOpaqueJevSettings(pmRoot: string): Promise<Record<string, unknown>>;
+/** Validate the section containers while leaving field interpretation to their consumers. */
+export declare function validateJevSettingsSection(value: unknown): Record<string, unknown>;
+/** Read the package-owned settings and their revision; only absence uses the empty default. */
+export declare function readJevSettingsSection(workspace: string): Promise<{
+    section: string;
+    source: "stored" | "default";
+    revision: string | null;
+    value: Record<string, unknown>;
+}>;
 /** Read and validate the task/model calibration without exposing other project settings. */
 export declare function readCalibration(pmRoot: string, task: EvaluationTask, model: string, exemplars?: ExemplarSetting): Promise<CalibrationReceipt | undefined>;
 /** Read the immutable local model identity under a timeout or a shared run signal, without prompts or hosted credentials. */

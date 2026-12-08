@@ -1,6 +1,6 @@
 import { TypeSafeClient } from "@typesafe-ai/sdk";
 import { createPmCliExpectedError, readSettings } from "@unbrained/pm-cli/sdk";
-import { readOpaqueJevSettings } from "./decision-calibration.js";
+import { readJevSettingsSection } from "./decision-calibration.js";
 /** Default local Ollama base URL when neither settings nor env configure one. */
 const DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434";
 /** Default decision model served by a stock local Ollama install. */
@@ -32,21 +32,6 @@ function keepAliveSetting(value) {
     if (typeof value === "string" && /^-?\d+(\.\d+)?(ns|us|µs|ms|s|m|h)$/.test(value))
         return value;
     throw createPmCliExpectedError("jev.keep_alive must be finite seconds or an Ollama duration such as 5m.", { context: { code: "jev_invalid_keep_alive" } });
-}
-/**
- * Read the `jev` section from pm's own `settings.json`.
- *
- * The typed `readSettings` projection intentionally strips package-private
- * sections, so this reads the raw settings document through the SDK's resolved
- * `getSettingsPath` — pm's settings file, not an ad-hoc config file. Anything
- * that is not a plain object yields an empty section; malformed values are
- * ignored by the individual accessors below rather than failing the command.
- *
- * @param pmRoot - Resolved pm tracker root (the `.agents/pm` directory).
- * @returns The raw `jev` settings section, or an empty object when absent.
- */
-async function readJevSettingsSection(pmRoot) {
-    return await readOpaqueJevSettings(pmRoot);
 }
 /**
  * Coerce a settings value into a finite number inside `[low, high]`.
@@ -137,7 +122,7 @@ async function readOllamaProviderSettings(pmRoot) {
  *         credential destination is not explicitly trusted.
  */
 export async function resolveJevEndpoint(pmRoot, env) {
-    const section = await readJevSettingsSection(pmRoot);
+    const { value: section } = await readJevSettingsSection(pmRoot);
     const provider = resolveProvider(section);
     const envBaseUrl = stringSetting(env.PM_JEV_BASE_URL);
     const envModel = stringSetting(env.PM_JEV_MODEL);

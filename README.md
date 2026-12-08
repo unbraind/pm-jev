@@ -645,10 +645,15 @@ answers cannot establish proposal precision. Sparse evidence leaves the threshol
 `null`; no lower target is substituted. These bounds describe this benchmark,
 not a guarantee for future projects or correlated items.
 
-Calibration receipts are merged through the SDK's audited settings lock into
-`jev.calibrations`, keyed by task and exact model tag, preserving other settings.
-They pin the installed model digest and compatible question definitions. Matching
-triage/link/dedupe decisions show calibrated probabilities, thresholds and a
+Calibration receipts are saved to `jev.calibrations` through the SDK's audited
+settings section API, preserving other settings. If another writer changes the
+`jev` section during calibration, the save is refused. Review the current
+settings and rerun calibration (with a new `--receipt` file if you supplied
+one). Missing settings or a missing `jev` section use defaults. Malformed
+`settings.json` or a non-object `jev` section must be repaired before retrying.
+Receipts are keyed by task and exact model tag. They pin the installed model
+digest and compatible question definitions. Matching triage/link/dedupe
+decisions show calibrated probabilities, thresholds and a
 receipt hash, alongside raw probability evidence. Unqualified channels authorize
 no calibrated changes; a CLI threshold cannot bypass that refusal. An explicit
 `--min-confidence` can raise a qualified threshold, but cannot lower it. Changed model

@@ -5,7 +5,7 @@ import { PmClient, createPmCliExpectedError, readBooleanOption, readStringOption
 import { certifyCompleteListResult } from "@unbrained/pm-cli/sdk/runtime";
 import { createJevClient, resolveJevEndpoint, requireCallableEndpoint, runDecision, translateDecisionError } from "./index.js";
 import { duplicateSimilarity, qualityLexicalAccepts } from "./duplicate-quality.js";
-import { modelDigest, readOpaqueJevSettings } from "./decision-calibration.js";
+import { modelDigest, readJevSettingsSection } from "./decision-calibration.js";
 import { boundedText } from "./bounded-text.js";
 /** Historical typed pair propositions retained for versioned benchmark replay. */
 export const PAIR_QUESTIONS = {
@@ -216,7 +216,7 @@ export async function runPairDedupe(ctx) {
     const resolved = await resolveJevEndpoint(ctx.pm_root, process.env);
     const config = requireCallableEndpoint(resolved);
     const rawConfidence = readStringOption(ctx.options, "minConfidence", ["min_confidence"]);
-    const section = await readOpaqueJevSettings(ctx.pm_root);
+    const { value: section } = await readJevSettingsSection(ctx.pm_root);
     const requested = rawConfidence === undefined ? (section.min_confidence === undefined ? 0 : config.minConfidence) : Number(rawConfidence);
     if (rawConfidence !== undefined && (!Number.isFinite(requested) || requested < 0.5 || requested > 1))
         throw createPmCliExpectedError("--min-confidence must be between 0.5 and 1 for pair decisions.");
