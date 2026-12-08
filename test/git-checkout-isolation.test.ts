@@ -27,6 +27,9 @@ for (const { suite, pattern, count } of suites) {
           GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: "1" };
         const git = (...args: string[]) => execFileSync("git", args, { cwd: parent, env });
         git("init", "-q");
+        // Git runs `maintenance run --auto --detach` after a commit. From Git 2.56 the detached run takes
+        // .git/objects/maintenance.lock in the background, which races the parent snapshot below (ENOENT).
+        git("config", "maintenance.auto", "false");
         git("remote", "add", "origin", "https://example.test/parent.git");
         writeFileSync(join(parent, "sentinel"), "parent index and object sentinel\n");
         git("add", "sentinel");

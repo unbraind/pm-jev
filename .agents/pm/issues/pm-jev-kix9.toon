@@ -1,0 +1,18 @@
+id: pm-jev-kix9
+title: Git isolation fixture races Git 2.56 detached auto-maintenance lock
+description: "CI Deep fails since 2026-12-06 on LAN runners with git 2.56.1: three 'preserves its Git parent with explicit checkout and index' tests throw ENOENT opening parent/.git/objects/maintenance.lock at test/git-checkout-isolation.test.ts:34 (the 'before' trackerSnapshot). The fixture's setup commit starts 'git maintenance run --auto --quiet --detach' (verified with GIT_TRACE), and from git 2.56 the detached run takes objects/maintenance.lock in the background, so the recursive snapshot lists the lock and it is gone before it is read. Fix: disable maintenance.auto in the fixture parent repository before the commit."
+type: Issue
+status: open
+priority: 1
+tags[1]: "area:test;ci-deep;flake"
+created_at: "2026-12-08T11:46:26.203Z"
+updated_at: "2026-12-08T11:46:44.742Z"
+author: claude-orchestrator
+acceptance_criteria: The setup commit starts no detached maintenance; the six isolation tests pass on a git 2.56 runner (CI Deep dispatched on the branch).
+comments[1]{created_at,author,text}:
+  "2026-12-08T11:46:43.154Z",claude-orchestrator,"Evidence: the failing CI Deep run 47811042111 (pop-os runner, git 2.56.1) throws ENOENT on parent/.git/objects/maintenance.lock from trackerSnapshot at git-checkout-isolation.test.ts:34, which is the 'before' snapshot taken right after the setup commit. GIT_TRACE on a fresh repo shows the commit spawns 'git maintenance run --auto --quiet --detach'. With maintenance.auto=false in the repo config, the same commit spawns no maintenance run (0 trace lines). Local run (git 2.53): 6/6 isolation tests pass with the fix. Git 2.56 proof is pending: CI Deep dispatched on the branch."
+files[1]{path,scope}:
+  test/git-checkout-isolation.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=1 test/git-checkout-isolation.test.ts,project,claude-orchestrator,"2026-12-08T11:46:31.210Z",local_mutation,fix/disable-auto-maintenance-in-git-isolation-fixture
+body: ""
