@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026.12.8 - 2026-12-08
+
+### Dependencies
+
+- Bump actions/setup-node from 7.1.0 to 7.2.0 ([#164](https://github.com/unbraind/pm-jev/pull/164))
+- Bump the dependencies group with 4 updates ([#166](https://github.com/unbraind/pm-jev/pull/166))
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#153](https://github.com/unbraind/pm-jev/pull/153))
+- Bump cross-spawn from 7.0.6 to 7.1.2 ([#157](https://github.com/unbraind/pm-jev/pull/157))
+- Bump the codeql-action group across 1 directory with 2 updates ([#151](https://github.com/unbraind/pm-jev/pull/151))
+
 ## 2026.12.5 - 2026-12-05
 
 ### Dependencies
