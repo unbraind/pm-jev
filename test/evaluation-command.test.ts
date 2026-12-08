@@ -236,7 +236,8 @@ test("calibrate refuses a stale Jev settings revision and preserves the competin
     await scenario(async (fixture, server) => {
       serve(server);
       const initial = await writeSettingsSection(fixture.pmRoot, "jev", { min_confidence: 0.8 }, { expectedRevision: null });
-      const ctx = context(fixture, { task: "triage", from: [alpha.pmRoot, beta.pmRoot], sample: "4" });
+      const receiptFile = "conflicted-calibration.json";
+      const ctx = context(fixture, { task: "triage", from: [alpha.pmRoot, beta.pmRoot], sample: "4", receipt: receiptFile });
       let competingBytes: string | undefined;
       await assert.rejects(runEvaluationCommand(ctx, true, async from => {
         if (from === alpha.pmRoot) {
@@ -250,7 +251,22 @@ test("calibrate refuses a stale Jev settings revision and preserves the competin
         assert.match(error.message, /"jev" changed since it was read; read it again and reapply/);
         return true;
       });
-      assert.ok(server.requests.some(request => request.path !== "/api/tags"));
+      const completedCalls = server.requests.filter(request => request.path !== "/api/tags").length;
+      assert.equal(completedCalls, 4);
+      const receipt = JSON.parse(readFileSync(join(fixture.cwd, receiptFile), "utf8")) as PartialReceipt;
+      assert.equal(receipt.status, "complete");
+      assert.equal(receipt.reason, null);
+      assert.equal(receipt.attempted_calls, completedCalls);
+      assert.equal(receipt.completed_calls, completedCalls);
+      assert.equal(receipt.model_calls, completedCalls);
+      assert.equal(receipt.inference_calls, completedCalls);
+      assert.equal(receipt.completed_cases.length, completedCalls);
+      assert.equal(new Set(receipt.completed_cases).size, completedCalls);
+      const { observations } = receipt.evidence as { observations: Observation[] };
+      assert.equal(observations.length, completedCalls * 2);
+      for (const id of receipt.completed_cases) {
+        assert.deepEqual(observations.filter(row => row.example_sha256 === id).map(row => row.channel).sort(), ["priority", "type"]);
+      }
       assert.ok(competingBytes);
       assert.equal(readFileSync(getSettingsPath(fixture.pmRoot), "utf8"), competingBytes);
       assert.deepEqual((await readJevSettingsSection(fixture.pmRoot)).value, { min_confidence: 0.95 });
