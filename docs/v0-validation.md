@@ -126,6 +126,7 @@ suggested remediation downgrades pm-ops, so compatible upstream remediation rema
 open rather than replacing verified gates with an older toolchain. No production
 exploit is established by this development dependency report.
 
-Items remain open/in progress for orchestrator verification and closure. Claims are
-released at handoff. Scheduled and manual releases are disabled in code until the owner approves the
-first publish and sets the repository variable `PM_JEV_RELEASE_ENABLED` to `true`.
+Items were left open or in progress for orchestrator verification, with claims
+released at handoff. This receipt describes the unpublished October 5 snapshot.
+See [Install and activate](../README.md#install-and-activate) for current npm
+availability and installation.
