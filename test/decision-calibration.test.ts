@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { join } from "node:path";
 import { writeFileSync } from "node:fs";
-import { getSettingsPath } from "@unbrained/pm-cli/sdk";
-import { activeCalibration, atThreshold, calibrationKey, calibrateObservations, calibratedAnswer, EVALUATION_VERSION, evidenceHash, fitTemperature, modelDigest, precisionLower, questionFingerprint, ranked, readCalibration, reliability, repositorySplit, scaledRows, scaleProbabilities, validExemplarSetting } from "../decision-calibration.ts";
+import { getSettingsPath, isPmCliExpectedError } from "@unbrained/pm-cli/sdk";
+import { activeCalibration, atThreshold, calibrationKey, calibrateObservations, calibratedAnswer, EVALUATION_VERSION, evidenceHash, fitTemperature, modelDigest, precisionLower, questionFingerprint, ranked, readCalibration, readJevSettingsSection, reliability, repositorySplit, scaledRows, scaleProbabilities, validExemplarSetting } from "../decision-calibration.ts";
 import type { Observation } from "../decision-calibration.ts";
 import { buildDedupeRequest } from "../index.ts";
-import { scenario } from "./fixtures.ts";
+import { project, scenario } from "./fixtures.ts";
 
 /** Construct independent categorical observations with reproducible public provenance. */
 export function observations(count = 40, repository = "public/alpha", correct = true): Observation[] {
@@ -141,10 +141,38 @@ test("persisted exemplar settings validate every identity component before activ
   assert.notEqual(calibrationKey("link", "local", setting), calibrationKey("link", "local", { ...setting, retrieval: "embedding", embedding_model: "qwen3-embedding:0.6b" }));
 });
 
+test("missing Jev settings use empty defaults with no revision", async () => {
+  const fixture = await project();
+  try {
+    for (const workspace of [fixture.pmRoot, join(fixture.cwd, "missing-settings")]) {
+      assert.deepEqual(await readJevSettingsSection(workspace), { section: "jev", source: "default", value: {}, revision: null });
+      assert.equal(await readCalibration(workspace, "triage", "local"), undefined);
+    }
+  } finally { fixture.dispose(); }
+});
+
+test("malformed settings are refused before calibration can silently fall back", async () => {
+  const fixture = await project();
+  try {
+    for (const raw of ["broken JSON", "null", "7", "[]"]) {
+      writeFileSync(getSettingsPath(fixture.pmRoot), raw);
+      await assert.rejects(readCalibration(fixture.pmRoot, "triage", "local"), error => {
+        assert.ok(isPmCliExpectedError(error));
+        assert.equal(error.context.code, "settings_section_document_malformed");
+        assert.match(error.message, /settings\.json is not a JSON object/);
+        assert.match(error.context.nextSteps?.join(" ") ?? "", /Repair .*settings\.json.*then retry/);
+        return true;
+      });
+    }
+    for (const raw of ['{"jev":null}', '{"jev":7}', '{"jev":[]}', '{"jev":{"calibrations":[]}}']) {
+      writeFileSync(getSettingsPath(fixture.pmRoot), raw);
+      await assert.rejects(readCalibration(fixture.pmRoot, "triage", "local"), { message: /Settings section "jev" is invalid: jev(?:\.calibrations)? must be a JSON object in settings\.json/ });
+    }
+  } finally { fixture.dispose(); }
+});
+
 test("saved model identity is exact and digest discovery refuses missing, malformed or changed models", async () => {
   await scenario(async (fixture, server) => {
-    assert.equal(await readCalibration(fixture.pmRoot, "triage", "local"), undefined);
-    assert.equal(await readCalibration(join(fixture.cwd, "missing-settings"), "triage", "local"), undefined);
     const record = calibrateObservations("triage", "local", "c".repeat(64), observations(), "0", 0.9);
     const key = evidenceHash(["triage", "local"]);
     const save = () => writeFileSync(getSettingsPath(fixture.pmRoot), JSON.stringify({ jev: { calibrations: { [key]: record } } }));
@@ -161,11 +189,6 @@ test("saved model identity is exact and digest discovery refuses missing, malfor
     await assert.rejects(modelDigest(server.url, "absent", 30_000), /digest missing/);
     server.setReply((_, response) => { response.statusCode = 503; response.end("{}"); });
     await assert.rejects(modelDigest(server.url, "local", 30_000), /Cannot verify/);
-    for (const raw of ["broken JSON", "null", "7", '{"jev":null}', '{"jev":7}']) {
-      writeFileSync(getSettingsPath(fixture.pmRoot), raw);
-      assert.equal(await readCalibration(fixture.pmRoot, "triage", "local"), undefined);
-    }
-    save();
     const original = record.channels;
     Object.assign(record, { channels: null }); save();
     await assert.rejects(readCalibration(fixture.pmRoot, "triage", "local"), /Saved calibration/);

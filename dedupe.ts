@@ -11,7 +11,7 @@ import type { Questions, NoulResponse } from "@typesafe-ai/sdk";
 import { createJevClient, resolveJevEndpoint, requireCallableEndpoint, runDecision, translateDecisionError } from "./index.ts";
 import { duplicateSimilarity, qualityLexicalAccepts } from "./duplicate-quality.ts";
 import type { QualityPolicy } from "./duplicate-quality.ts";
-import { modelDigest, readOpaqueJevSettings } from "./decision-calibration.ts";
+import { modelDigest, readJevSettingsSection } from "./decision-calibration.ts";
 import { boundedText } from "./bounded-text.ts";
 
 /** Complete SDK item evidence retained locally for ranking and revision checks. */
@@ -206,7 +206,7 @@ export async function runPairDedupe(ctx: CommandHandlerContext): Promise<PairVer
   const resolved = await resolveJevEndpoint(ctx.pm_root, process.env);
   const config = requireCallableEndpoint(resolved);
   const rawConfidence = readStringOption(ctx.options, "minConfidence", ["min_confidence"]);
-  const section = await readOpaqueJevSettings(ctx.pm_root);
+  const { value: section } = await readJevSettingsSection(ctx.pm_root);
   const requested = rawConfidence === undefined ? (section.min_confidence === undefined ? 0 : config.minConfidence) : Number(rawConfidence);
   if (rawConfidence !== undefined && (!Number.isFinite(requested) || requested < 0.5 || requested > 1)) throw createPmCliExpectedError("--min-confidence must be between 0.5 and 1 for pair decisions.");
   const calibration = config.provider === "ollama" ? DUPLICATE_QUALITY_CALIBRATION[config.model] : undefined;

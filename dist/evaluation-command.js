@@ -2,12 +2,11 @@ import { compareExact, displayRatio } from "./exact.js";
 import { dirname } from "node:path";
 import { RECEIPT_FLAGS, receiptOptions, reportPriorReceipt, withReceipt } from "./partial-receipt.js";
 import { TokenUsageTotals } from "./token-usage.js";
-import { randomUUID } from "node:crypto";
 import { createPmCliExpectedError, readBooleanOption, readStringOption } from "@unbrained/pm-cli/sdk";
 import { buildUnits, deterministicSample, readLocalCorpus, readPublicCorpus } from "./tracker-evaluation.js";
 import { assertPublicProvenance } from "./source-provenance.js";
 import { LOCAL_SOURCE_GUIDANCE } from "./source-diagnostics.js";
-import { calibrationKey, calibrateObservations, evidenceHash, EVALUATION_VERSION, modelDigest, questionFingerprint, readOpaqueJevSettings, reliability, repositorySplit } from "./decision-calibration.js";
+import { calibrationKey, calibrateObservations, evidenceHash, EVALUATION_VERSION, modelDigest, questionFingerprint, readJevSettingsSection, reliability, repositorySplit, validateJevSettingsSection } from "./decision-calibration.js";
 import { bm25Rank, EMBEDDING_MODEL, eligibleExemplars, embedTexts, embeddingAvailable, embeddingRank, exemplarBudget, exemplarContext, knnVote, majorityLabel } from "./exemplar-retrieval.js";
 import { createJevClient, requireCallableEndpoint, resolveJevEndpoint, runDecision } from "./index.js";
 /** Shared evaluator flags; source paths stay outside every emitted receipt. */
@@ -127,6 +126,7 @@ async function evaluate(ctx, calibrate, readCorpus, storage) {
     const exemplars = exemplarSetting(ctx.options, task);
     if (calibrate && ctx.sdk === undefined)
         throw createPmCliExpectedError("Calibration persistence requires the host command SDK");
+    const settings = calibrate && !localUnverified ? await readJevSettingsSection(ctx.pm_root) : undefined;
     const resolved = await resolveJevEndpoint(ctx.pm_root, process.env);
     const config = { ...requireCallableEndpoint(resolved), model: readStringOption(ctx.options, "model") ?? resolved.config.model };
     if (config.provider !== "ollama" || !["localhost", "127.0.0.1", "[::1]"].includes(new URL(config.baseUrl).hostname))
@@ -163,7 +163,7 @@ async function evaluate(ctx, calibrate, readCorpus, storage) {
             ids.add(id);
         sampledIds.set(unit.example.repository, ids);
     }
-    return withReceipt("evaluation", storage, /** Preserve incomplete evidence without fitting a calibration. */ async (run) => {
+    const outcome = await withReceipt("evaluation", storage, /** Preserve incomplete evidence without fitting a calibration. */ async (run) => {
         run.identify(evidenceHash({ task, model: config.model, digest, seed, calibrate, exemplars, examples: sampled.map(/** Bind the exact sampled inputs. */ /** Bind the exact sampled inputs. */ unit => unit.example.example_sha256) }), config.model);
         // Exemplar retrieval uses only the target's own repository, so repository splits never share context.
         const embedded = exemplars !== undefined && exemplars.retrieval === "embedding" ? await embeddedCorpora(corpora, built, config, run) : null;
@@ -274,7 +274,7 @@ async function evaluate(ctx, calibrate, readCorpus, storage) {
                 exemplar_observations: exemplarObservations,
             }) };
         if (!calibrate)
-            return report;
+            return { kind: "evaluation", report };
         const fitRows = exemplars === undefined ? observations : exemplarObservations;
         const receipt = calibrateObservations(task, config.model, digest, fitRows, seed, target, exemplars, localUnverified);
         // Retrieval failures mean a duplicate calibration does not cover the actual decision pipeline.
@@ -283,19 +283,22 @@ async function evaluate(ctx, calibrate, readCorpus, storage) {
                 channel.threshold = null;
                 channel.reason = "duplicate_retrieval_misses";
             }
-        if (localUnverified)
-            return { ...report, calibration: receipt, settings_write: { changed: false, reason: "local-unverified receipts are returned privately and cannot be saved into committable project settings" } };
+        if (settings === undefined)
+            return { kind: "private", report, calibration: receipt };
         const key = calibrationKey(task, config.model, exemplars);
-        const settingsWrite = await ctx.sdk.mutateWorkspaceSettings({ operationId: `jev-calibration-${randomUUID()}`,
-            /** Merge only this task/model/exemplar receipt while holding the SDK settings audit lock. */
-            mutate: async (current) => {
-                run.controller.signal.throwIfAborted();
-                const section = await readOpaqueJevSettings(ctx.pm_root);
-                run.controller.signal.throwIfAborted();
-                const previous = section.calibrations;
-                return { ...current, jev: { ...section, calibrations: { ...previous, [key]: receipt } } };
-            } });
-        return { ...report, calibration: receipt, settings_write: settingsWrite };
+        const previous = settings.value.calibrations;
+        return { kind: "save", report, calibration: receipt, revision: settings.revision, value: { ...settings.value, calibrations: { ...previous, [key]: receipt } } };
     });
+    if (!("kind" in outcome))
+        return outcome;
+    if (outcome.kind === "evaluation")
+        return outcome.report;
+    // Finalize inference evidence before saving so the caller receives the original SDK refusal on conflict.
+    const settingsWrite = outcome.kind === "private"
+        ? { changed: false, reason: "local-unverified receipts are returned privately and cannot be saved into committable project settings" }
+        : { ...await ctx.sdk.writeSettingsSection("jev", outcome.value, {
+                expectedRevision: outcome.revision, validate: validateJevSettingsSection,
+            }), dry_run: false, replayed: false };
+    return { ...outcome.report, calibration: outcome.calibration, settings_write: settingsWrite };
 }
 //# sourceMappingURL=evaluation-command.js.map

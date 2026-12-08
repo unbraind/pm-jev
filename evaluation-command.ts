@@ -3,13 +3,12 @@ import { dirname } from "node:path";
 import type { ReceiptOptions, ReceiptRun } from "./partial-receipt.ts";
 import { RECEIPT_FLAGS, receiptOptions, reportPriorReceipt, withReceipt } from "./partial-receipt.ts";
 import { TokenUsageTotals } from "./token-usage.ts";
-import { randomUUID } from "node:crypto";
 import { createPmCliExpectedError, readBooleanOption, readStringOption } from "@unbrained/pm-cli/sdk";
 import type { CommandHandlerContext, FlagDefinition } from "@unbrained/pm-cli/sdk/authoring";
 import { buildUnits, deterministicSample, readLocalCorpus, readPublicCorpus } from "./tracker-evaluation.ts";
 import { assertPublicProvenance } from "./source-provenance.ts";
 import { LOCAL_SOURCE_GUIDANCE } from "./source-diagnostics.ts";
-import { calibrationKey, calibrateObservations, evidenceHash, EVALUATION_VERSION, modelDigest, questionFingerprint, readOpaqueJevSettings, reliability, repositorySplit } from "./decision-calibration.ts";
+import { calibrationKey, calibrateObservations, evidenceHash, EVALUATION_VERSION, modelDigest, questionFingerprint, readJevSettingsSection, reliability, repositorySplit, validateJevSettingsSection } from "./decision-calibration.ts";
 import { bm25Rank, EMBEDDING_MODEL, eligibleExemplars, embedTexts, embeddingAvailable, embeddingRank, exemplarBudget, exemplarContext, knnVote, majorityLabel } from "./exemplar-retrieval.ts";
 import type { ExemplarSetting, ExemplarUnit } from "./exemplar-retrieval.ts";
 import type { TrackerCorpus, LabelledUnit, EvaluationExample } from "./tracker-evaluation.ts";
@@ -126,6 +125,7 @@ async function evaluate(ctx: CommandHandlerContext, calibrate: boolean, readCorp
   if (!Number.isFinite(target) || compareExact(target, 0) <= 0 || compareExact(target, 1) > 0) throw createPmCliExpectedError("--target-precision must be in (0,1]");
   const exemplars = exemplarSetting(ctx.options, task);
   if (calibrate && ctx.sdk === undefined) throw createPmCliExpectedError("Calibration persistence requires the host command SDK");
+  const settings = calibrate && !localUnverified ? await readJevSettingsSection(ctx.pm_root) : undefined;
   const resolved = await resolveJevEndpoint(ctx.pm_root, process.env);
   const config = { ...requireCallableEndpoint(resolved), model: readStringOption(ctx.options, "model") ?? resolved.config.model };
   if (config.provider !== "ollama" || !["localhost", "127.0.0.1", "[::1]"].includes(new URL(config.baseUrl).hostname)) throw createPmCliExpectedError("Evaluation requires a local Ollama endpoint");
@@ -153,7 +153,7 @@ async function evaluate(ctx: CommandHandlerContext, calibrate: boolean, readCorp
     for (const id of unit.ids) ids.add(id);
     sampledIds.set(unit.example.repository, ids);
   }
-  return withReceipt("evaluation", storage, /** Preserve incomplete evidence without fitting a calibration. */ async run => {
+  const outcome = await withReceipt("evaluation", storage, /** Preserve incomplete evidence without fitting a calibration. */ async run => {
     run.identify(evidenceHash({ task, model: config.model, digest, seed, calibrate, exemplars, examples: sampled.map(/** Bind the exact sampled inputs. */ unit => unit.example.example_sha256) }), config.model);
     // Exemplar retrieval uses only the target's own repository, so repository splits never share context.
     const embedded = exemplars !== undefined && exemplars.retrieval === "embedding" ? await embeddedCorpora(corpora, built, config, run) : null;
@@ -254,24 +254,25 @@ async function evaluate(ctx: CommandHandlerContext, calibrate: boolean, readCorp
         })),
         exemplar_observations: exemplarObservations,
       }) };
-    if (!calibrate) return report;
+    if (!calibrate) return { kind: "evaluation" as const, report };
     const fitRows = exemplars === undefined ? observations : exemplarObservations;
     const receipt = calibrateObservations(task, config.model, digest, fitRows, seed, target, exemplars, localUnverified);
     // Retrieval failures mean a duplicate calibration does not cover the actual decision pipeline.
     if (report.retrieval_misses > 0) for (const channel of Object.values(receipt.channels)) { channel.threshold = null; channel.reason = "duplicate_retrieval_misses"; }
-    if (localUnverified) return { ...report, calibration: receipt, settings_write: { changed: false, reason: "local-unverified receipts are returned privately and cannot be saved into committable project settings" } };
+    if (settings === undefined) return { kind: "private" as const, report, calibration: receipt };
     const key = calibrationKey(task, config.model, exemplars);
-    const settingsWrite = await ctx.sdk!.mutateWorkspaceSettings({ operationId: `jev-calibration-${randomUUID()}`,
-      /** Merge only this task/model/exemplar receipt while holding the SDK settings audit lock. */
-      mutate: async current => {
-        run.controller.signal.throwIfAborted();
-        const section = await readOpaqueJevSettings(ctx.pm_root);
-        run.controller.signal.throwIfAborted();
-        const previous = section.calibrations as Record<string, unknown> | undefined;
-        return { ...current, jev: { ...section, calibrations: { ...previous, [key]: receipt } } };
-      } });
-    return { ...report, calibration: receipt, settings_write: settingsWrite };
+    const previous = settings.value.calibrations as Record<string, unknown> | undefined;
+    return { kind: "save" as const, report, calibration: receipt, revision: settings.revision, value: { ...settings.value, calibrations: { ...previous, [key]: receipt } } };
   });
+  if (!("kind" in outcome)) return outcome;
+  if (outcome.kind === "evaluation") return outcome.report;
+  // Finalize inference evidence before saving so the caller receives the original SDK refusal on conflict.
+  const settingsWrite = outcome.kind === "private"
+    ? { changed: false, reason: "local-unverified receipts are returned privately and cannot be saved into committable project settings" }
+    : { ...await ctx.sdk!.writeSettingsSection("jev", outcome.value, {
+      expectedRevision: outcome.revision, validate: validateJevSettingsSection,
+    }), dry_run: false, replayed: false };
+  return { ...outcome.report, calibration: outcome.calibration, settings_write: settingsWrite };
 }
 
 /** Typed completed evaluation or private interruption envelope returned by the host SDK. */

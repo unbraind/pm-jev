@@ -4,11 +4,11 @@ import test from "node:test";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { createExtensionCommandSdk, getSettingsPath, isPmCliExpectedError, readFileIfExists } from "@unbrained/pm-cli/sdk";
+import { createExtensionCommandSdk, getSettingsPath, isPmCliExpectedError, readFileIfExists, writeSettingsSection } from "@unbrained/pm-cli/sdk";
 import { channelLabels, runEvaluationCommand } from "../evaluation-command.ts";
 import type { CommandHandlerContext } from "@unbrained/pm-cli/sdk/authoring";
 import type { CalibrationReceipt, Observation } from "../decision-calibration.ts";
-import { activeCalibration, calibrateObservations, calibrationKey, evidenceHash, readCalibration } from "../decision-calibration.ts";
+import { activeCalibration, calibrateObservations, calibrationKey, evidenceHash, readCalibration, readJevSettingsSection } from "../decision-calibration.ts";
 import { assertPublicProvenance } from "../source-provenance.ts";
 import { verifyPublicArtifacts } from "../scripts/verify-public-provenance.ts";
 import { buildUnits, deterministicSample, readLocalCorpus, readPublicCorpus } from "../tracker-evaluation.ts";
@@ -196,9 +196,11 @@ test("calibrate persists audited task/model receipts through the SDK while prese
     await scenario(async (fixture, server) => {
       serve(server);
       const ctx = context(fixture, { task: "triage", from: [alpha.pmRoot, beta.pmRoot], sample: "4", model: "tev1:4b", seed: "fixed", targetPrecision: "0.9" });
-      await ctx.sdk!.mutateWorkspaceSettings({ operationId: "existing-jev-settings", mutate: current => ({ ...current, jev: { keep_alive: "3m", min_confidence: 0.85 } }) });
-      const result = await runEvaluationCommand(ctx, true, source) as { calibration: CalibrationReceipt; settings_write: { changed: boolean } };
+      const initial = await writeSettingsSection(fixture.pmRoot, "jev", { keep_alive: "3m", min_confidence: 0.85, model: "configured-model" }, { expectedRevision: null });
+      const result = await runEvaluationCommand(ctx, true, source) as { calibration: CalibrationReceipt; settings_write: { changed: boolean; previous_revision: string; revision: string } };
       assert.equal(result.settings_write.changed, true);
+      assert.equal(result.settings_write.previous_revision, initial.revision);
+      assert.equal(result.settings_write.revision, (await readJevSettingsSection(fixture.pmRoot)).revision);
       const receipt = await readCalibration(fixture.pmRoot, "triage", "tev1:4b");
       assert.deepEqual(receipt, result.calibration);
       assert.ok(receipt!.calibration_repositories.every(repo => !receipt!.validation_repositories.includes(repo)));
@@ -208,6 +210,7 @@ test("calibrate persists audited task/model receipts through the SDK while prese
       assert.equal(raw.id_prefix, "synthetic-");
       assert.equal(raw.jev.keep_alive, "3m");
       assert.equal(raw.jev.min_confidence, 0.85);
+      assert.equal(raw.jev.model, "configured-model");
       assert.ok(raw.jev.calibrations[evidenceHash(["triage", "tev1:4b"])]);
       const again = await runEvaluationCommand({ ...ctx, options: { ...ctx.options, task: "link" } }, true, source) as { calibration: CalibrationReceipt };
       assert.equal(again.calibration.task, "link");
@@ -222,6 +225,36 @@ test("calibrate persists audited task/model receipts through the SDK while prese
       serve(server, true);
       const changed = await runEvaluationCommand(ctx, true, source) as { ok: boolean; receipt: PartialReceipt };
       assert.equal(changed.ok, false); assert.equal(changed.receipt.reason, "provider_error");
+    });
+  } finally { alpha.dispose(); beta.dispose(); }
+});
+
+test("calibrate refuses a stale Jev settings revision and preserves the competing write", async () => {
+  const alpha = await syntheticCorpus();
+  const beta = await syntheticCorpus("pm-beta");
+  try {
+    await scenario(async (fixture, server) => {
+      serve(server);
+      const initial = await writeSettingsSection(fixture.pmRoot, "jev", { min_confidence: 0.8 }, { expectedRevision: null });
+      const ctx = context(fixture, { task: "triage", from: [alpha.pmRoot, beta.pmRoot], sample: "4" });
+      let competingBytes: string | undefined;
+      await assert.rejects(runEvaluationCommand(ctx, true, async from => {
+        if (from === alpha.pmRoot) {
+          await writeSettingsSection(fixture.pmRoot, "jev", { min_confidence: 0.95 }, { expectedRevision: initial.revision, author: "competing-writer" });
+          competingBytes = readFileSync(getSettingsPath(fixture.pmRoot), "utf8");
+        }
+        return source(from);
+      }), error => {
+        assert.ok(isPmCliExpectedError(error));
+        assert.equal(error.context.code, "settings_section_revision_conflict");
+        assert.match(error.message, /"jev" changed since it was read; read it again and reapply/);
+        return true;
+      });
+      assert.ok(server.requests.some(request => request.path !== "/api/tags"));
+      assert.ok(competingBytes);
+      assert.equal(readFileSync(getSettingsPath(fixture.pmRoot), "utf8"), competingBytes);
+      assert.deepEqual((await readJevSettingsSection(fixture.pmRoot)).value, { min_confidence: 0.95 });
+      assert.equal(await readCalibration(fixture.pmRoot, "triage", "tev1:4b"), undefined);
     });
   } finally { alpha.dispose(); beta.dispose(); }
 });
