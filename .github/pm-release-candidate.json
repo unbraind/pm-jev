@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "repository": "unbraind/pm-jev",
-  "baseSha": "b66525e2ef3444c1168fef66a64777ff1ad4179d",
-  "version": "2026.12.8",
-  "runId": 48082977316,
+  "baseSha": "c09cefde6d3b40da06f871f730fb5d0188316bc1",
+  "version": "2026.12.9",
+  "runId": 48291995035,
   "runAttempt": 1,
   "configDigest": "19f861084767fcd1b42ece3bc60c873d40cadd652aba909211d2aaf4f1e1ede6"
 }
