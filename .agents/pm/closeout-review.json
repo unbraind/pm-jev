@@ -4,16 +4,16 @@
       "item": "pm-jev-5h61",
       "action": "needs_review",
       "candidates": [
-        43
+        64
       ],
       "missing_evidence": [
         {
-          "pr": 43,
-          "code": "required_checks_unverified",
-          "reason": "GitHub GET /repos/unbraind/pm-jev/branches/main/protection/required_status_checks failed; verify token read access and retry: HTTP 403. Required-check metadata unavailable; declare --required-checks (workflow input required-checks) to verify the required contexts. GITHUB_TOKEN cannot read administration-only branch protection."
+          "pr": 64,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
         },
         {
-          "pr": 43,
+          "pr": 64,
           "code": "head_evidence_unavailable",
           "reason": "Commit delivery evidence unavailable or incomplete."
         }
@@ -23,16 +23,16 @@
       "item": "pm-jev-5jw9",
       "action": "needs_review",
       "candidates": [
-        43
+        64
       ],
       "missing_evidence": [
         {
-          "pr": 43,
-          "code": "required_checks_unverified",
-          "reason": "GitHub GET /repos/unbraind/pm-jev/branches/main/protection/required_status_checks failed; verify token read access and retry: HTTP 403. Required-check metadata unavailable; declare --required-checks (workflow input required-checks) to verify the required contexts. GITHUB_TOKEN cannot read administration-only branch protection."
+          "pr": 64,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
         },
         {
-          "pr": 43,
+          "pr": 64,
           "code": "head_evidence_unavailable",
           "reason": "Commit delivery evidence unavailable or incomplete."
         }
@@ -42,136 +42,148 @@
       "item": "pm-jev-6psc",
       "action": "needs_review",
       "candidates": [
-        43
+        64
       ],
       "missing_evidence": [
         {
-          "pr": 43,
-          "code": "required_checks_unverified",
-          "reason": "GitHub GET /repos/unbraind/pm-jev/branches/main/protection/required_status_checks failed; verify token read access and retry: HTTP 403. Required-check metadata unavailable; declare --required-checks (workflow input required-checks) to verify the required contexts. GITHUB_TOKEN cannot read administration-only branch protection."
+          "pr": 64,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
         },
         {
-          "pr": 43,
+          "pr": 64,
           "code": "head_evidence_unavailable",
           "reason": "Commit delivery evidence unavailable or incomplete."
         }
-      ]
-    },
-    {
-      "item": "pm-jev-admission-teardown",
-      "action": "needs_review",
-      "candidates": [
-        43
       ]
     },
     {
       "item": "pm-jev-bl8i",
       "action": "needs_review",
       "candidates": [
-        43
+        64
+      ],
+      "missing_evidence": [
+        {
+          "pr": 64,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
+        },
+        {
+          "pr": 64,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
+        }
       ]
     },
     {
       "item": "pm-jev-dev-glob-cancellation",
       "action": "needs_review",
       "candidates": [
-        43
-      ]
-    },
-    {
-      "item": "pm-jev-github-21e139da0658-89",
-      "action": "needs_review",
-      "candidates": [
-        43
-      ]
-    },
-    {
-      "item": "pm-jev-github-21e139da0658-93",
-      "action": "needs_review",
-      "candidates": [
-        43
-      ]
-    },
-    {
-      "item": "pm-jev-github-21e139da0658-94",
-      "action": "needs_review",
-      "candidates": [
-        43
+        64
       ]
     },
     {
       "item": "pm-jev-i3wg",
       "action": "needs_review",
       "candidates": [
-        43
+        64
       ],
       "missing_evidence": [
         {
-          "pr": 43,
-          "code": "required_checks_unverified",
-          "reason": "GitHub GET /repos/unbraind/pm-jev/branches/main/protection/required_status_checks failed; verify token read access and retry: HTTP 403. Required-check metadata unavailable; declare --required-checks (workflow input required-checks) to verify the required contexts. GITHUB_TOKEN cannot read administration-only branch protection."
+          "pr": 64,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
         },
         {
-          "pr": 43,
+          "pr": 64,
           "code": "head_evidence_unavailable",
           "reason": "Commit delivery evidence unavailable or incomplete."
         }
+      ]
+    },
+    {
+      "item": "pm-jev-identity-unbrained",
+      "action": "needs_review",
+      "candidates": [
+        64
+      ]
+    },
+    {
+      "item": "pm-jev-kix9",
+      "action": "needs_review",
+      "candidates": [
+        64
+      ]
+    },
+    {
+      "item": "pm-jev-pre-create-guard",
+      "action": "needs_review",
+      "candidates": [
+        64
+      ]
+    },
+    {
+      "item": "pm-jev-published-readme-169",
+      "action": "needs_review",
+      "candidates": [
+        64
       ]
     },
     {
       "item": "pm-jev-q96v",
       "action": "needs_review",
       "candidates": [
-        43
+        64
       ],
       "missing_evidence": [
         {
-          "pr": 43,
-          "code": "required_checks_unverified",
-          "reason": "GitHub GET /repos/unbraind/pm-jev/branches/main/protection/required_status_checks failed; verify token read access and retry: HTTP 403. Required-check metadata unavailable; declare --required-checks (workflow input required-checks) to verify the required contexts. GITHUB_TOKEN cannot read administration-only branch protection."
+          "pr": 64,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
         },
         {
-          "pr": 43,
+          "pr": 64,
           "code": "head_evidence_unavailable",
           "reason": "Commit delivery evidence unavailable or incomplete."
         }
       ]
     },
     {
-      "item": "pm-jev-replay-ambiguity",
+      "item": "pm-jev-release-caller-rollout",
       "action": "needs_review",
       "candidates": [
-        43
+        64
       ]
     },
     {
-      "item": "pm-jev-tokenizer-admission",
+      "item": "pm-jev-sdk-host-alignment",
       "action": "needs_review",
       "candidates": [
-        43
+        64
       ]
     },
     {
-      "item": "pm-jev-undefined-choice-admission",
+      "item": "pm-jev-settings-section-171",
       "action": "needs_review",
       "candidates": [
-        43
+        64
       ]
     },
     {
       "item": "pm-jev-v2la",
       "action": "needs_review",
       "candidates": [
-        43
+        64
       ],
       "missing_evidence": [
         {
-          "pr": 43,
-          "code": "required_checks_unverified",
-          "reason": "GitHub GET /repos/unbraind/pm-jev/branches/main/protection/required_status_checks failed; verify token read access and retry: HTTP 403. Required-check metadata unavailable; declare --required-checks (workflow input required-checks) to verify the required contexts. GITHUB_TOKEN cannot read administration-only branch protection."
+          "pr": 64,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
         },
         {
-          "pr": 43,
+          "pr": 64,
           "code": "head_evidence_unavailable",
           "reason": "Commit delivery evidence unavailable or incomplete."
         }
@@ -181,16 +193,16 @@
       "item": "pm-jev-xgo9",
       "action": "needs_review",
       "candidates": [
-        43
+        64
       ],
       "missing_evidence": [
         {
-          "pr": 43,
-          "code": "required_checks_unverified",
-          "reason": "GitHub GET /repos/unbraind/pm-jev/branches/main/protection/required_status_checks failed; verify token read access and retry: HTTP 403. Required-check metadata unavailable; declare --required-checks (workflow input required-checks) to verify the required contexts. GITHUB_TOKEN cannot read administration-only branch protection."
+          "pr": 64,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
         },
         {
-          "pr": 43,
+          "pr": 64,
           "code": "head_evidence_unavailable",
           "reason": "Commit delivery evidence unavailable or incomplete."
         }
