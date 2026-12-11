@@ -2,11 +2,13 @@ id: pm-jev-published-readme-169
 title: README still says the published package is unreleased
 description: ""
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[1]: "gh:unbraind/pm-jev#169"
 created_at: "2026-12-08T14:46:31.606Z"
-updated_at: "2026-12-08T14:55:55.410Z"
+updated_at: "2026-12-11T19:46:39.097Z"
+closed_at: "2026-12-08T16:30:43Z"
+completed_at: "2026-12-08T16:30:43Z"
 author: codex-sol
 comments[4]{created_at,author,text}:
   "2026-12-08T14:46:36.052Z",codex-sol,"On December 8, 2026, the npm registry latest tag pointed to pm-jev 2026.12.5. Replace the first-release notice with registry and local dependency activation. Checked the host SDK and Node.js requirements in manifest.json and package.json. Preserve maintainer verification instructions for future releases."
@@ -52,6 +54,14 @@ docs[3]{path,scope}:
   docs/decision-admission.md,project
   docs/v0-validation.md,project
   README.md,project
+github_close_reason: "Closed on GitHub as completed on 2026-12-08T16:30:43Z; closing PR https://github.com/unbraind/pm-jev/pull/170 (\"Document the published pm-jev package\")"
+github_closed_at: "2026-12-08T16:30:43Z"
+github_created_at: "2026-12-08T14:45:54Z"
+github_link_only: false
 github_number: 169
+github_release: v2026.12.09
+github_state: closed
+github_state_reason: completed
+github_updated_at: "2026-12-08T16:30:43Z"
 github_url: "https://github.com/unbraind/pm-jev/issues/169"
 body: ""
