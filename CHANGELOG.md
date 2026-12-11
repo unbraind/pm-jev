@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Read jev settings through the SDK section API and refuse malformed settings ([pm-jev-settings-section-171](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-settings-section-171.toon))
+- README still says the published package is unreleased ([pm-jev-published-readme-169](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-published-readme-169.toon))
+
+### Dependencies
+
+- Bump the dependencies group with 2 updates ([#178](https://github.com/unbraind/pm-jev/pull/178))
+
 ## 2026.12.11 - 2026-12-11
 
 ### Dependencies
