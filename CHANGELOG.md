@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Security
+
+- Clear the moderate glob advisories in the development dependency graph ([pm-jev-cy0e](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/tasks/pm-jev-cy0e.toon))
+
 ## 2026.12.12 - 2026-12-12
 
 ### Dependencies
