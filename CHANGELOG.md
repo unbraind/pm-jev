@@ -14,7 +14,9 @@
 
 ## 2026.12.10 - 2026-12-10
 
-No changes.
+### Dependencies
+
+- Bump the pm-github-workflows group with 2 updates
 
 ## 2026.12.9 - 2026-12-09
 
