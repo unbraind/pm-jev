@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.12 - 2026-12-12
+
+### Dependencies
+
+- Bump the dependencies group with 2 updates ([#178](https://github.com/unbraind/pm-jev/pull/178))
+
 ## 2026.12.11 - 2026-12-11
 
 ### Dependencies
