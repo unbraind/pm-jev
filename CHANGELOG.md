@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026.12.14 - 2026-12-14
+
+### Dependencies
+
+- Bump the dependencies group with 4 updates ([#185](https://github.com/unbraind/pm-jev/pull/185))
+- Bump the codeql-action group with 2 updates ([#183](https://github.com/unbraind/pm-jev/pull/183))
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#184](https://github.com/unbraind/pm-jev/pull/184))
+
 ## 2026.12.13 - 2026-12-13
 
 ### Security
