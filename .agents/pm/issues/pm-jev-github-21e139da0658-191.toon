@@ -6,9 +6,9 @@ status: open
 priority: 2
 tags[2]: "gh:unbraind/pm-jev#191","github_author:unbraind"
 created_at: "2026-12-16T04:12:26Z"
-updated_at: "2026-12-16T05:32:39.893Z"
+updated_at: "2026-12-16T05:48:38.195Z"
 author: pm-github
-comments[11]:
+comments[13]:
   - created_at: "2026-12-16T04:23:31.286Z"
     author: codex-agent
     text: Verified npm registry SHA-512 for pm-jev@2026.12.14 and exact file equality with v2026.12.14. Main c911aa1 and the retired candidate differ in the same 10 of 22 published sections. The exact byte comparison shows four changed heading dates and 45 missing exact bullet lines. Several missing lines are rewritten or show up elsewhere in the candidate. I will restore the artifact text and pin explicit sources for the 10 divergent sections.
@@ -43,6 +43,12 @@ comments[11]:
     author: codex-agent
     text: "The follow-up passed all 29 tagged changelog tests through the pinned linked test runner on a stable tracker. The tests verify unchanged native prepend writes, CRLF check equivalence, canonical history for external staging destinations, and matching pending-only JSON diagnostics in checks and previews. The package-owned body and heading evidence remains identical to the first head."
     edited_at: "2026-12-16T05:32:39.893Z"
+  - created_at: "2026-12-16T05:41:06.723Z"
+    author: codex-agent
+    text: "Exact head 536cbad passed the Node 22 and CodeQL jobs. Node 26 ran the tests, then reported 99.97 percent branch coverage against the unchanged 100 percent gate. The uncovered branch was JSON drift reporting when the destination does not yet exist. Added a check for that case and for strict Unreleased diagnostics and heading-only write receipts. POSIX archive tests retain PATH-based npm execution, with the verified npm JavaScript entrypoint used on Windows."
+  - created_at: "2026-12-16T05:48:34.555Z"
+    author: codex-agent
+    text: "All 29 tagged changelog tests passed on the receipt follow-up. A separate non-Git test passed with the missing-destination JSON branch and a heading-only write. The previous launcher reported an unchanged action for the same heading-only write and omitted Unreleased from strict JSON drift. Both regressions were reproduced in a disposable copy using the prior committed launcher. Typecheck, test typecheck, lint, docstrings, public provenance, release identity, and release publish attestation passed."
 files[5]{path,scope}:
   package-lock.json,project
   package.json,project

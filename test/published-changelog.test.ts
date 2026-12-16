@@ -187,6 +187,18 @@ test("full generation writes and checks the same corrected bytes", { timeout: 42
   const second = run("changelog:full", args);
   assert.equal(second.status, 0, second.stderr);
   assert.deepEqual(readFileSync(output), generated);
+  const nativeHeadings = generated.toString("utf8")
+    .replace("## 2026.11.29 - 2026-11-29", "## 2026.11.29 - 2026-12-01")
+    .replace("## 2026.11.19 - 2026-11-19", "## 2026.11.19 - 2026-11-20")
+    .replace("## 2026.11.16 - 2026-11-16", "## 2026.11.16 - 2026-11-17");
+  writeFileSync(output, nativeHeadings);
+  const corrected = run("changelog:full", [...args, "--json"]);
+  assert.equal(corrected.status, 0, corrected.stderr);
+  const correctedReceipt = JSON.parse(corrected.stdout) as { changed: boolean; action: string };
+  assert.equal(correctedReceipt.changed, true);
+  assert.equal(correctedReceipt.action, "replaced");
+  assert.deepEqual(readFileSync(output), generated);
+
   const receiptPath = join(directory, "step-output");
   const check = run("changelog:check", [...args, "--json", "--github-output"], { GITHUB_OUTPUT: receiptPath });
   assert.equal(check.status, 0, check.stderr);
@@ -217,6 +229,11 @@ test("full generation writes and checks the same corrected bytes", { timeout: 42
     assert.ok(receipt.remedy);
     assert.equal(readFileSync(output, "utf8"), pendingEdit);
   }
+  const strictPending = run("changelog:check", [...args, "--check-pending", "--json"]);
+  assert.equal(strictPending.status, 1, strictPending.stderr);
+  const strictReceipt = JSON.parse(strictPending.stdout) as { changed: boolean; drift: { changed_releases: string[] } };
+  assert.equal(strictReceipt.changed, true);
+  assert.ok(strictReceipt.drift.changed_releases.includes("Unreleased"));
 });
 
 test("prepend and release notes keep both sources in Markdown and JSON", { timeout: 240_000, skip: missingHistory }, t => {
@@ -247,7 +264,8 @@ test("prepend and release notes keep both sources in Markdown and JSON", { timeo
 
 test("the npm archive contains the restored changelog", t => {
   const directory = scratch(t);
-  const npm = npmInvocation("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", directory]);
+  const args = ["pack", "--ignore-scripts", "--json", "--pack-destination", directory];
+  const npm = process.platform === "win32" ? npmInvocation("npm", args) : { bin: "npm", args };
   const output = execFileSync(npm.bin, npm.args, { cwd: root, env: childEnv, encoding: "utf8" });
   const [artifact] = JSON.parse(output) as { filename: string }[];
   const archived = execFileSync("tar", ["-xOf", join(directory, artifact.filename), "package/CHANGELOG.md"]);
@@ -269,9 +287,9 @@ test("the launcher preserves read-only exports, creation, and refusal in a non-G
     return spawnSync(process.execPath, [launcher, ...args, ...flags], { cwd: directory, env: childEnv, encoding: "utf8" });
   }
 
-  const missing = render(["--check-pending"]);
+  const missing = render(["--check-pending", "--json"]);
   assert.equal(missing.status, 1, missing.stderr);
-  assert.match(missing.stderr, /out of date/u);
+  assert.equal((JSON.parse(missing.stdout) as { changed: boolean }).changed, true);
   const created = render(["--json"]);
   assert.equal(created.status, 0, created.stderr);
   assert.equal((JSON.parse(created.stdout) as { action: string }).action, "created");
@@ -311,4 +329,11 @@ test("the launcher preserves read-only exports, creation, and refusal in a non-G
   assert.equal(missingFormat.status, 1, missingFormat.stderr);
   assert.match(missingFormat.stderr, /--format requires a value/u);
   assert.equal(render(["--check"]).status, 0);
+  writeFileSync(output, "# Changelog\n\n## 2026.11.29 - 2026-12-01\n\nNo changes.\n");
+  const headingOnly = render(["--version", "2026.11.29", "--date", "2026-12-01", "--json"]);
+  assert.equal(headingOnly.status, 0, headingOnly.stderr);
+  const written = JSON.parse(headingOnly.stdout) as { changed: boolean; action: string };
+  assert.equal(written.changed, true);
+  assert.equal(written.action, "replaced");
+  assert.match(readFileSync(output, "utf8"), /^## 2026\.11\.29 - 2026-11-29$/mu);
 });
