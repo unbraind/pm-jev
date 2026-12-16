@@ -345,3 +345,59 @@ test("the launcher preserves read-only exports, creation, and refusal in a non-G
   assert.equal(written.action, "replaced");
   assert.match(readFileSync(output, "utf8"), /^## 2026\.11\.29 - 2026-11-29$/mu);
 });
+
+test("accepted pending-only drift reports an unchanged file action", t => {
+  const directory = scratch(t);
+  const input = join(directory, "items.json");
+  const output = join(directory, "CHANGELOG.md");
+  const workflow = join(directory, "step-output");
+  const original = "# Changelog\n\n## Unreleased\n\n- Pending-only test entry.\n\n## 2026.12.16 - 2026-12-16\n\nNo changes.\n";
+  writeFileSync(input, "[]");
+  writeFileSync(output, original);
+
+  for (const mode of ["--check", "--check-preview"]) {
+    writeFileSync(workflow, "");
+    const result = spawnSync(process.execPath, [
+      join(root, "scripts", "pm-changelog.ts"), "--input", input, "--output", output,
+      "--version", "2026.12.16", "--date", "2026-12-16", "--include-empty",
+      mode, "--json", "--github-output",
+    ], { cwd: directory, env: { ...childEnv, GITHUB_OUTPUT: workflow }, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    const receipt = JSON.parse(result.stdout) as { changed: boolean; action: string; classification: string };
+    assert.equal(receipt.classification, "pending_only");
+    assert.equal(receipt.changed, false);
+    assert.equal(receipt.action, "unchanged");
+    assert.match(readFileSync(workflow, "utf8"), /^action=unchanged\nchanged=false$/mu);
+    assert.equal(readFileSync(output, "utf8"), original);
+  }
+});
+
+test("no-check-diff suppresses stderr drift and preserves linked JSON rows", t => {
+  const directory = scratch(t);
+  const input = join(directory, "items.json");
+  const output = join(directory, "CHANGELOG.md");
+  writeFileSync(input, JSON.stringify([
+    { title: "[One](https://example.com/one)", type: "Issue", status: "closed" },
+    { title: "[Two](https://example.com/two)", type: "Issue", status: "closed" },
+  ]));
+  const original = "# Changelog\n\n## Unreleased\n\n### Closed\n\n"
+    + "- Closed: \\[Two\\](https://example.com/two)\n- Closed: \\[One\\](https://example.com/one)\n";
+  writeFileSync(output, original);
+  const args = [
+    join(root, "scripts", "pm-changelog.ts"), "--input", input, "--output", output,
+    "--check-pending", "--json",
+  ];
+  const options = { cwd: directory, env: childEnv, encoding: "utf8" } as const;
+  const normal = spawnSync(process.execPath, args, options);
+  const quiet = spawnSync(process.execPath, [...args, "--no-check-diff"], options);
+  assert.equal(normal.status, 1, normal.stderr);
+  assert.equal(quiet.status, 1, quiet.stderr);
+
+  const receipt = JSON.parse(normal.stdout) as { changed: boolean; drift: { rows: { text?: string }[] } };
+  assert.equal(receipt.changed, true);
+  assert.ok(receipt.drift.rows.some(row => row.text?.includes("https://example.com/")));
+  assert.deepEqual(JSON.parse(quiet.stdout), receipt);
+  assert.match(normal.stderr, /^Drift:/mu);
+  assert.doesNotMatch(quiet.stderr, /^Drift:/mu);
+  assert.equal(readFileSync(output, "utf8"), original);
+});

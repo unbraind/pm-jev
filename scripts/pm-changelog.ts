@@ -187,7 +187,7 @@ function main(args: string[]): void {
   };
   if (filePlan) {
     receipt.changed = changed && pending === undefined;
-    if (!changed) receipt.action = "unchanged";
+    if (!receipt.changed) receipt.action = "unchanged";
     else if (plan.action === "unchanged") receipt.action = "replaced";
   }
   if (pending) {
@@ -199,14 +199,16 @@ function main(args: string[]): void {
   if (write && bytesChanged) writeFileSync(output, markdown, "utf8");
   if (workflowOutput) writeGitHubOutput(workflowOutput, receipt);
   if (workflowSummary) appendFileSync(workflowSummary, `${markdown.trimEnd()}\n`, "utf8");
-  const driftOptions = { checkPending: strict, hideRowLinks: args.includes("--no-check-diff") };
+  const driftOptions = { checkPending: strict };
   if (json && check && receipt.changed) receipt.drift = describeChangelogDrift(existing ?? "", markdown, driftOptions);
   if (json) process.stdout.write(JSON.stringify(receipt) + "\n");
   else if (stdout) process.stdout.write(markdown);
   else if (!check) console.error(`Wrote ${output}`);
   else console.error(receipt.message ?? `Changelog is ${receipt.changed ? "out of date" : "up to date"}: ${output}`);
   if (!stdout && check && receipt.changed) {
-    console.error(formatChangelogDrift(existing ?? "", markdown, driftOptions));
+    if (!args.includes("--no-check-diff")) {
+      console.error(formatChangelogDrift(existing ?? "", markdown, driftOptions));
+    }
     process.exitCode = 1;
   }
 }
