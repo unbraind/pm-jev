@@ -6,9 +6,9 @@ status: open
 priority: 2
 tags[2]: "gh:unbraind/pm-jev#191","github_author:unbraind"
 created_at: "2026-12-16T04:12:26Z"
-updated_at: "2026-12-16T06:00:38.215Z"
+updated_at: "2026-12-16T06:15:55.922Z"
 author: pm-github
-comments[15]:
+comments[17]:
   - created_at: "2026-12-16T04:23:31.286Z"
     author: codex-agent
     text: Verified npm registry SHA-512 for pm-jev@2026.12.14 and exact file equality with v2026.12.14. Main c911aa1 and the retired candidate differ in the same 10 of 22 published sections. The exact byte comparison shows four changed heading dates and 45 missing exact bullet lines. Several missing lines are rewritten or show up elsewhere in the candidate. I will restore the artifact text and pin explicit sources for the 10 divergent sections.
@@ -55,6 +55,12 @@ comments[15]:
   - created_at: "2026-12-16T06:00:32.268Z"
     author: codex-agent
     text: "All 29 tagged changelog tests passed with the human-readable pending-only regression. The check printed the engine explanation and left the staged file byte-identical. Typecheck, test typecheck, lint, and the staged whitespace check passed. The published-section assertions and package byte proof are unchanged."
+  - created_at: "2026-12-16T06:07:28.429Z"
+    author: codex-agent
+    text: "Exact head 67aec51 passed Node 22, CodeQL, and Greptile. Node 26 still found one branch at the human-readable status line. The plain missing-file failure is now exercised alongside the JSON failure and the pending-only explanation. Production code and thresholds remain unchanged."
+  - created_at: "2026-12-16T06:15:52.746Z"
+    author: codex-agent
+    text: "All 29 tagged changelog tests passed on Node 26.13.0 with JSON and plain-text missing-destination failures plus the pending-only explanation. A focused V8 diagnostic observed all 115 launcher branch alternatives exercised. The full repository threshold remains the CI gate. Typecheck, test typecheck, lint, docstrings, public provenance, release identity, release publish attestation, and the whitespace check passed."
 files[5]{path,scope}:
   package-lock.json,project
   package.json,project

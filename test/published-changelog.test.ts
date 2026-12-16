@@ -295,6 +295,9 @@ test("the launcher preserves read-only exports, creation, and refusal in a non-G
   const missing = render(["--check-pending", "--json"]);
   assert.equal(missing.status, 1, missing.stderr);
   assert.equal((JSON.parse(missing.stdout) as { changed: boolean }).changed, true);
+  const missingText = render(["--check-pending"]);
+  assert.equal(missingText.status, 1, missingText.stderr);
+  assert.match(missingText.stderr, /Changelog is out of date/u);
   const created = render(["--json"]);
   assert.equal(created.status, 0, created.stderr);
   assert.equal((JSON.parse(created.stdout) as { action: string }).action, "created");
