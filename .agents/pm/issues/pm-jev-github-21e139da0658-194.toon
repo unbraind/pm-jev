@@ -2,12 +2,17 @@ id: pm-jev-github-21e139da0658-194
 title: "Daily Release preparation fails: the published-changelog test needs an Unreleased heading that a release commit no longer has"
 description: "GH issue #194: https://github.com/unbraind/pm-jev/issues/194 · author @unbraind · created 2026-12-16T07:03:10Z · updated 2026-12-16T07:03:10Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-jev#194","github_author:unbraind"
 created_at: "2026-12-16T07:03:10Z"
-updated_at: "2026-12-16T07:24:48.855Z"
+updated_at: "2026-12-16T08:25:43.713Z"
+closed_at: "2026-12-16T08:25:43.616Z"
+completed_at: "2026-12-16T08:25:43.616Z"
 author: pm-github
+resolution: Implemented and merged in #195 (04326f5).
+expected_result: The change described by this item is on main.
+actual_result: "Merged in #195 as 04326f5; checks successful at head 046febe: CodeQL, codeql, test (22), test (26)."
 comments[5]{created_at,author,text}:
   "2026-12-16T07:07:38.802Z",codex-agent,"The pinned Daily Release caller uses changelog:full, changelog:check and release:notes. Its prepare helper stamps --date-fallback 2026-12-16 on all three hooks. The isolated simulation uses the prepared scripts and real release tags. The local gate instructions reserve coverage and full npm and Bun release gates for CI."
   "2026-12-16T07:12:30.389Z",codex-agent,"The unchanged fixture assertion throws ERR_ASSERTION (notStrictEqual) on the prepared 2026.12.16 changelog. Daily Release run 49739252829 independently shows 505 of 506 tests passed and 99.97% branch coverage. The fixture now extends an existing Unreleased section or inserts one ahead of the first release. Its integration check compares all release heading and body bytes before and after the edit. The non-Git receipt test uses the same helper with a dated-only changelog, so the missing-heading case also runs in ordinary PR CI. A package search found no second instance in the launcher, docs, structured exports or packed consumers."
@@ -20,6 +25,7 @@ tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
   node --test --test-concurrency=2 test/published-changelog.test.ts test/changelog-dependencies.test.ts test/release-workflow.test.ts test/identity-audit.test.ts test/release-identity.test.ts test/source-provenance.test.ts test/admission-docs-install.test.ts,project,1200,codex-agent,"2026-12-16T07:10:53.504Z",local_mutation,fix/release-commit-changelog-test-1216
 docs[1]{path,scope,note}:
   docs/release-caller-rollout.md,project,Daily Release caller and verification contract
+close_reason: "Delivered by #195 \"Keep the pending changelog test valid in release commits\" (merged as 04326f5). Checks successful at the PR head 046febe: CodeQL, codeql, test (22), test (26)."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-16T07:03:10Z"
