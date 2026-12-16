@@ -30,3 +30,6 @@
 ".agents/pm/extensions/**" merge=text
 ".agents/pm/extensions/.managed-extensions.json" merge=pm-json
 # pm-cli:merge-drivers:v2:end
+
+# Keep the published changelog bytes stable across checkouts.
+CHANGELOG.md text eol=lf
