@@ -2,12 +2,17 @@ id: pm-jev-github-21e139da0658-191
 title: Restore published changelog sections before releasing 2026.12.16
 description: "GH issue #191: https://github.com/unbraind/pm-jev/issues/191 · author @unbraind · created 2026-12-16T04:12:26Z · updated 2026-12-16T04:17:19Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-jev#191","github_author:unbraind"
 created_at: "2026-12-16T04:12:26Z"
-updated_at: "2026-12-16T06:46:43.328Z"
+updated_at: "2026-12-16T08:25:29.371Z"
+closed_at: "2026-12-16T08:25:29.294Z"
+completed_at: "2026-12-16T08:25:29.294Z"
 author: pm-github
+resolution: Implemented and merged in #192 (3110ebd).
+expected_result: The change described by this item is on main.
+actual_result: "Merged in #192 as 3110ebd; checks successful at head 2b837d7: CodeQL, codeql, test (22), test (26)."
 comments[21]:
   - created_at: "2026-12-16T04:23:31.286Z"
     author: codex-agent
@@ -86,6 +91,7 @@ tests[3]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
 docs[2]{path,scope}:
   CHANGELOG.md,project
   README.md,project
+close_reason: "Delivered by #192 \"Restore published pm-jev changelog sections\" (merged as 3110ebd). Checks successful at the PR head 2b837d7: CodeQL, codeql, test (22), test (26)."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-16T04:12:26Z"

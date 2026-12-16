@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Daily Release preparation fails: the published-changelog test needs an Unreleased heading that a release commit no longer has ([pm-jev-github-21e139da0658-194](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-194.toon))
+- Restore published changelog sections before releasing 2026.12.16 ([pm-jev-github-21e139da0658-191](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-191.toon))
+
 ## 2026.12.16 - 2026-12-16
 
 ### Dependencies
