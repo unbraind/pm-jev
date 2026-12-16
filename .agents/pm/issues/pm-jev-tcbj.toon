@@ -1,0 +1,13 @@
+id: pm-jev-tcbj
+title: Track first-pass duplication when restoring pm-jev published entries
+description: "Upstream candidate, already tracked in unbraind/pm-changelog#535. In pm-jev at c911aa1, switch to pm-changelog 2026.12.16 and set the ten v2026.12.14 published section overrides, then run npm run changelog:full starting from the shortened main changelog. The historical sections match npm, but six already published item links are re-emitted under Unreleased (145, 116, 89, 98, 100, 101). Starting from the verified published artifact removes those six duplicates. The engine classifies late closures before applying selected tag sections. The UTC date issue in the retired candidate is tracked separately in unbraind/pm-ops#509."
+type: Issue
+status: open
+priority: 2
+tags[1]: "gh:unbraind/pm-changelog#535"
+created_at: "2026-12-16T04:27:44.883Z"
+updated_at: "2026-12-16T04:44:53.124Z"
+author: codex-agent
+comments[1]{created_at,author,text}:
+  "2026-12-16T04:44:53.124Z",codex-agent,The package repair seeds both sources before regeneration. The related upstream ability to select own-tag headings and later published bodies independently is tracked in unbraind/pm-changelog#536. This item remains the separate first-restoration duplication receipt.
+body: ""
