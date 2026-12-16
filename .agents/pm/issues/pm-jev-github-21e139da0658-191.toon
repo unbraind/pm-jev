@@ -6,9 +6,9 @@ status: open
 priority: 2
 tags[2]: "gh:unbraind/pm-jev#191","github_author:unbraind"
 created_at: "2026-12-16T04:12:26Z"
-updated_at: "2026-12-16T06:36:11.049Z"
+updated_at: "2026-12-16T06:46:43.328Z"
 author: pm-github
-comments[19]:
+comments[21]:
   - created_at: "2026-12-16T04:23:31.286Z"
     author: codex-agent
     text: Verified npm registry SHA-512 for pm-jev@2026.12.14 and exact file equality with v2026.12.14. Main c911aa1 and the retired candidate differ in the same 10 of 22 published sections. The exact byte comparison shows four changed heading dates and 45 missing exact bullet lines. Several missing lines are rewritten or show up elsewhere in the candidate. I will restore the artifact text and pin explicit sources for the 10 divergent sections.
@@ -67,6 +67,12 @@ comments[19]:
   - created_at: "2026-12-16T06:36:07.489Z"
     author: codex-agent
     text: Both focused regressions fail on 897850a and pass with the launcher fix. The pinned linked suite passed with 31 tests and the script and release workflow checks passed with 7 tests. The integrity-verified registry comparison confirms all 22 published bodies match npm and all 22 headings match main. No changelog content changes are part of this review follow-up.
+  - created_at: "2026-12-16T06:40:42.652Z"
+    author: codex-agent
+    text: "Both authorized review threads were answered with commit cf5bc44 and their regression names, then resolved. CodeQL flagged the test-only URL substring assertion on cf5bc44. The regression now compares the complete escaped Markdown rows for both synthetic links. The launcher and changelog bytes are unchanged in this follow-up."
+  - created_at: "2026-12-16T06:46:39.335Z"
+    author: codex-agent
+    text: "The exact Markdown row assertion passed locally with all 31 pinned linked changelog tests. On cf5bc44, both Node CI jobs and Greptile passed. The test-only follow-up addresses the CodeQL annotation without changing the launcher or any published section."
 files[5]{path,scope}:
   package-lock.json,project
   package.json,project

@@ -395,7 +395,10 @@ test("no-check-diff suppresses stderr drift and preserves linked JSON rows", t =
 
   const receipt = JSON.parse(normal.stdout) as { changed: boolean; drift: { rows: { text?: string }[] } };
   assert.equal(receipt.changed, true);
-  assert.ok(receipt.drift.rows.some(row => row.text?.includes("https://example.com/")));
+  assert.deepEqual(receipt.drift.rows.map(row => row.text).sort(), [
+    "Closed: \\[One\\](https://example.com/one)",
+    "Closed: \\[Two\\](https://example.com/two)",
+  ]);
   assert.deepEqual(JSON.parse(quiet.stdout), receipt);
   assert.match(normal.stderr, /^Drift:/mu);
   assert.doesNotMatch(quiet.stderr, /^Drift:/mu);
