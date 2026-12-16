@@ -1,10 +1,22 @@
 # Changelog
 
-## Unreleased
+## 2026.12.16 - 2026-12-16
+
+### Fixed
+
+- Isolate Git writes in prepare, release-attestation and source-diagnostic test checkouts ([pm-jev-github-21e139da0658-145](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-145.toon))
+- Test fixture can initialize its enclosing Git checkout instead of its own temporary tracker ([pm-jev-github-21e139da0658-116](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-116.toon))
+
+### Closed
+
+- Closed: Release timeout asks for workflow approval after automatic approval succeeded ([pm-jev-github-21e139da0658-89](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-89.toon))
+- Closed: Make packed admission smoke teardown resilient to ENOTEMPTY after successful commands ([pm-jev-github-21e139da0658-98](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-98.toon))
+- Closed: Replay bypasses ambiguous_model admission by pinning the first equivalent inventory entry ([pm-jev-github-21e139da0658-100](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-100.toon))
+- Closed: Admission counts undefined choice entries that disappear from the inference request ([pm-jev-github-21e139da0658-101](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-101.toon))
 
 ### Dependencies
 
-- Bump the pm-toolchain group with 3 updates
+- Bump the pm-toolchain group with 3 updates ([#187](https://github.com/unbraind/pm-jev/pull/187))
 
 ## 2026.12.14 - 2026-12-14
 
