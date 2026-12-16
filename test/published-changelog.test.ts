@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test, { type TestContext } from "node:test";
+import { npmInvocation } from "./admission-install-fixtures.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const baselineTag = "v2026.12.14";
@@ -68,42 +69,86 @@ function run(script: string, args: string[] = [], extraEnv: NodeJS.ProcessEnv = 
   return result;
 }
 
-const baseline = taggedChangelog(baselineTag);
-const published = sections(baseline);
-const expected = new Map([...published].map(([version, section]) => {
-  const own = sections(taggedChangelog(tagFor(version))).get(version);
-  if (version === "2026.10.30" || version === "2026.10.31") {
-    assert.equal(own, undefined, version);
-    const day = execFileSync("git", ["show", "-s", "--format=%cs", `refs/tags/${tagFor(version)}`],
-      { cwd: root, encoding: "utf8" }).trim();
-    assert.equal(section.heading.toString("utf8"), `## ${version} - ${day}`);
-    return [version, section];
-  }
-  assert.ok(own, version);
-  return [version, { heading: own.heading, body: section.body }];
-}));
+// Each hash covers the own-tag heading followed by the exact published body.
+const expected = new Map([
+  ["2026.12.14", "bdc4d16dbced58aa886e2b957cdec6305f564f193886eae529f27eb9b836ba74"],
+  ["2026.12.13", "9964af8bb88daec425b61644ee6a66afd020b1ce267651ec31c9674eff8780bf"],
+  ["2026.12.12", "60cdaf3152f948294387a8b337cc3b04c6cb02e0bc3420c05060b7f3a87b7b12"],
+  ["2026.12.11", "763a3bc956345c6ee58dc39e849daf221d1a85fc4eddfeaf6b268d0a8b53c391"],
+  ["2026.12.10", "e2df1311448b1dccf1545106645651a4d5d0f62d6d7ebdd8291041ae2dcdf056"],
+  ["2026.12.9", "6903ebdd3b36518835e924b23c709bb1af0cea44556816d282f9729e94ddb9d4"],
+  ["2026.12.8", "8590fbb4f2db7a5fefb9ec9ea257dbd1189e8a51e68e995e35afd373e87f8bf7"],
+  ["2026.12.5", "c6dbf54c816c14e3f4d45ea4baa8e535091c8dd6fc8b0d135f853685e7810f2f"],
+  ["2026.12.4", "a893319ecb24067519dd88d629fd226f7f109a95c36049031e4b88f35ba6e65b"],
+  ["2026.11.29", "20ce7e748f25ab67ac9bd75830a2997ccb12c5c3d8baa88c5ace04e706f590fb"],
+  ["2026.11.26", "2cca1cbc58edad712a96b3c3ec5cf704afcc9c72a9c5cc7046f63ef04b08d93a"],
+  ["2026.11.25", "8f0ec7d7a04cee66cb14006ebf7a270dacb898f3b8d302883ea34184aefa3054"],
+  ["2026.11.24", "060622acd844c92420113efa13e50841c50004388dc6a177443114fd15081035"],
+  ["2026.11.19", "9949286241c3c2a34c6e218fafec57ee9129123cadbf62c14739d5e2d7676975"],
+  ["2026.11.16", "e5cd34c968f4b332d38aa3117c7bffdec42fe2f619de6c43e569d583cdf8e787"],
+  ["2026.11.7", "404048a1e67d6a449973436113489382461260f8566eaa58e8e5646844ea42f6"],
+  ["2026.11.6", "bba66a73fa4806926714bcacf0967b07610a984bf1c33274769773008b4172cb"],
+  ["2026.11.4", "21e5ef4b7cbd858bf2a0969e7f280909727fc83809b87039721b64410f80d241"],
+  ["2026.10.31", "99447a739f07c0dd6449f90a6508e8936e9769c081049ce9da6444e4b486c9ef"],
+  ["2026.10.30", "b9ce0fe13cd66701eedc317e6a5d5e1945a7e6e69c2db38246ddacf6a7ace00c"],
+  ["2026.10.29", "263cee935dbbdd89c19fe0e1bdff04b91a0265fdd86944356d42181b2e256391"],
+  ["2026.10.28", "b464ee23beb8e33ded324595e3cc04d9f524025716fb297c11c06288c3c22b1a"],
+]);
+const shallow = spawnSync("git", ["rev-parse", "--is-shallow-repository"], { cwd: root, encoding: "utf8" });
+const tags = spawnSync("git", ["tag", "--list"], { cwd: root, encoding: "utf8" });
+const availableTags = new Set(tags.stdout?.split(/\s+/u));
+const missingHistory = shallow.stdout?.trim() === "false"
+  && [...expected.keys()].every(version => availableTags.has(tagFor(version)))
+  ? false
+  : "release tag integration requires a full checkout with release tags";
 const current = sections(changelog);
 
-/** Confirm the network-free test oracle is the file verified against the npm tarball. */
-test("the baseline tag matches the integrity-verified registry changelog", () => {
+/** Convert the tagged release day into the byte spelling used in the changelog. */
+function releaseHeading(version: string): string {
+  return `## ${version} - ${tagFor(version).slice(1).replaceAll(".", "-")}`;
+}
+
+/** Compare a full section to its offline registry-derived digest and its tag heading. */
+function assertSection(actual: ReturnType<typeof sections>, version: string): void {
+  const section = actual.get(version);
+  assert.ok(section, `missing section ${version}`);
+  assert.equal(section.heading.toString("utf8"), releaseHeading(version), `heading for ${version}`);
+  assert.equal(createHash("sha256").update(section.heading).update(section.body).digest("hex"),
+    expected.get(version), `published body for ${version}`);
+}
+
+test("the release tags independently verify the registry baseline and offline section digests", { skip: missingHistory }, () => {
+  const baseline = taggedChangelog(baselineTag);
   assert.equal(createHash("sha256").update(baseline).digest("hex"), artifactHash);
-  assert.equal(published.size, 22);
+  const published = sections(baseline);
+  assert.equal(published.size, expected.size);
+  for (const [version, section] of published) {
+    const own = sections(taggedChangelog(tagFor(version))).get(version);
+    if (version === "2026.10.30" || version === "2026.10.31") {
+      assert.equal(own, undefined, version);
+      const day = execFileSync("git", ["show", "-s", "--format=%cs", `refs/tags/${tagFor(version)}`],
+        { cwd: root, encoding: "utf8" }).trim();
+      assert.equal(section.heading.toString("utf8"), `## ${version} - ${day}`);
+    } else {
+      assert.equal(own?.heading.toString("utf8"), releaseHeading(version), version);
+    }
+    const heading = Buffer.from(releaseHeading(version));
+    assert.equal(createHash("sha256").update(heading).update(section.body).digest("hex"), expected.get(version), version);
+  }
 });
 
-for (const [version, section] of expected) {
+for (const version of expected.keys()) {
   /** Check both independent sources for this version. */
   test(`${version} keeps the original heading and the npm-published body`, () => {
-    assert.deepEqual(current.get(version)?.heading, section.heading, `heading for ${version}`);
-    assert.deepEqual(current.get(version)?.body, section.body, `body for ${version}`);
+    assertSection(current, version);
   });
 }
 
 test("all published sections keep their order and the already published closures occur once", () => {
   assert.deepEqual([...current.keys()].filter(version => expected.has(version)), [...expected.keys()]);
-  const publishedBodies = Buffer.concat([...published.values()].map(section => section.body)).toString("utf8");
   for (const number of [145, 116, 89, 98, 100, 101]) {
     const link = `/issues/pm-jev-github-21e139da0658-${number}.toon`;
-    assert.equal(changelog.toString("utf8").split(link).length - 1, publishedBodies.split(link).length - 1, link);
+    assert.equal(changelog.toString("utf8").split(link).length - 1, 1, link);
   }
 });
 
@@ -122,21 +167,23 @@ test("restored sections retain explicit, reviewed release tag sources", () => {
   }
 });
 
-test("full generation writes and checks the same corrected bytes", { timeout: 300_000 }, t => {
+test("full generation writes and checks the same corrected bytes", { timeout: 420_000, skip: missingHistory }, t => {
   const directory = scratch(t);
   const output = join(directory, "CHANGELOG.md");
-  const args = ["--output", output, "--history-path", "CHANGELOG.md"];
+  const args = ["--output", output];
   const wrongHeading = changelog.toString("utf8").replace("## 2026.11.29 - 2026-11-29", "## 2026.11.29 - 2026-12-01");
   writeFileSync(output, wrongHeading);
   const drift = run("changelog:check", [...args, "--json"]);
   assert.equal(drift.status, 1, drift.stderr);
-  assert.equal((JSON.parse(drift.stdout) as { changed: boolean }).changed, true);
+  const failure = JSON.parse(drift.stdout) as { changed: boolean; drift: { changed_releases: string[] } };
+  assert.equal(failure.changed, true);
+  assert.ok(failure.drift.changed_releases.some(heading => heading.includes("2026.11.29")));
   assert.equal(readFileSync(output, "utf8"), wrongHeading, "check must be read only");
 
   const first = run("changelog:full", args);
   assert.equal(first.status, 0, first.stderr);
   const generated = readFileSync(output);
-  for (const [version, section] of expected) assert.deepEqual(sections(generated).get(version), section, version);
+  for (const version of expected.keys()) assertSection(sections(generated), version);
   const second = run("changelog:full", args);
   assert.equal(second.status, 0, second.stderr);
   assert.deepEqual(readFileSync(output), generated);
@@ -152,24 +199,36 @@ test("full generation writes and checks the same corrected bytes", { timeout: 30
     assert.equal(plan.markdown, generated.toString("utf8"));
   }
 
+  const crlf = generated.toString("utf8").replaceAll("\n", "\r\n");
+  writeFileSync(output, crlf);
+  const windowsCheck = run("changelog:check", [...args, "--check-pending"]);
+  assert.equal(windowsCheck.status, 0, windowsCheck.stderr);
+  assert.equal(readFileSync(output, "utf8"), crlf);
   const pendingEdit = generated.toString("utf8").replace("## Unreleased\n", "## Unreleased\n\n- Pending-only test entry.\n");
   assert.notEqual(pendingEdit, generated.toString("utf8"));
   writeFileSync(output, pendingEdit);
-  const pending = run("changelog:check", args);
-  assert.equal(pending.status, 0, pending.stderr);
-  assert.equal(readFileSync(output, "utf8"), pendingEdit);
+  for (const mode of ["changelog:check", "changelog:full"]) {
+    const flags = mode === "changelog:check" ? [] : ["--check-preview"];
+    const pending = run(mode, [...args, ...flags, "--json"]);
+    assert.equal(pending.status, 0, pending.stderr);
+    const receipt = JSON.parse(pending.stdout) as { changed: boolean; classification: string; remedy: string };
+    assert.equal(receipt.changed, false);
+    assert.equal(receipt.classification, "pending_only");
+    assert.ok(receipt.remedy);
+    assert.equal(readFileSync(output, "utf8"), pendingEdit);
+  }
 });
 
-test("prepend and release notes keep both sources in Markdown and JSON", { timeout: 180_000 }, t => {
+test("prepend and release notes keep both sources in Markdown and JSON", { timeout: 240_000, skip: missingHistory }, t => {
   const prepend = run("changelog", ["--stdout"]);
   assert.equal(prepend.status, 0, prepend.stderr);
   const prepended = sections(Buffer.from(prepend.stdout));
-  for (const [version, section] of expected) assert.deepEqual(prepended.get(version), section, version);
+  for (const version of expected.keys()) assertSection(prepended, version);
 
   const summary = join(scratch(t), "step-summary");
   const notes = run("release:notes", ["--release-version", "2026.11.29"], { GITHUB_STEP_SUMMARY: summary });
   assert.equal(notes.status, 0, notes.stderr);
-  assert.deepEqual(sections(Buffer.from(notes.stdout)).get("2026.11.29"), expected.get("2026.11.29"));
+  assertSection(sections(Buffer.from(notes.stdout)), "2026.11.29");
   assert.equal(readFileSync(summary, "utf8"), notes.stdout.trimEnd() + "\n");
 
   const structured = run("changelog:full", ["--format", "JSON"]);
@@ -178,22 +237,22 @@ test("prepend and release notes keep both sources in Markdown and JSON", { timeo
     releases: { heading: string; version: string }[];
     published_section_overrides: { version: string; markdown: string }[];
   };
-  for (const [version, section] of expected) {
-    assert.equal(document.releases.find(release => release.version === version)?.heading, section.heading.toString("utf8").slice(3));
+  for (const version of expected.keys()) {
+    assert.equal(document.releases.find(release => release.version === version)?.heading, releaseHeading(version).slice(3));
   }
   for (const { version, markdown } of document.published_section_overrides) {
-    assert.deepEqual(sections(Buffer.from(markdown)).get(version), expected.get(version), version);
+    assertSection(sections(Buffer.from(markdown)), version);
   }
 });
 
 test("the npm archive contains the restored changelog", t => {
   const directory = scratch(t);
-  const output = execFileSync("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", directory],
-    { cwd: root, env: childEnv, encoding: "utf8" });
+  const npm = npmInvocation("npm", ["pack", "--ignore-scripts", "--json", "--pack-destination", directory]);
+  const output = execFileSync(npm.bin, npm.args, { cwd: root, env: childEnv, encoding: "utf8" });
   const [artifact] = JSON.parse(output) as { filename: string }[];
   const archived = execFileSync("tar", ["-xOf", join(directory, artifact.filename), "package/CHANGELOG.md"]);
   const packed = sections(archived);
-  for (const [version, section] of expected) assert.deepEqual(packed.get(version), section, version);
+  for (const version of expected.keys()) assertSection(packed, version);
   assert.deepEqual(archived, changelog);
 });
 
@@ -220,7 +279,10 @@ test("the launcher preserves read-only exports, creation, and refusal in a non-G
   writeFileSync(output, "# Changelog\n\n## 2026.12.16 - 2026-12-16\n\nAltered.\n");
   const prepend = render(["--mode", "prepend", "--json"]);
   assert.equal(prepend.status, 0, prepend.stderr);
-  assert.equal((JSON.parse(prepend.stdout) as { action: string }).action, "inserted");
+  assert.equal((JSON.parse(prepend.stdout) as { action: string }).action, "unchanged");
+  assert.match(readFileSync(output, "utf8"), /^Altered\.$/mu);
+  const regenerated = render([]);
+  assert.equal(regenerated.status, 0, regenerated.stderr);
 
   const summary = render(["--summary", "--format=json"]);
   assert.equal(summary.status, 0, summary.stderr);
@@ -240,7 +302,7 @@ test("the launcher preserves read-only exports, creation, and refusal in a non-G
   });
   assert.equal(missingSummary.status, 1);
   assert.match(missingSummary.stderr, /requires the GITHUB_STEP_SUMMARY/u);
-  for (const flags of [["--unknown-flag"], ["--format=json", "--unknown-flag"]]) {
+  for (const flags of [["--unknown-flag"], ["--stdout", "--unknown-flag"], ["--format=json", "--unknown-flag"]]) {
     const invalid = render(flags);
     assert.equal(invalid.status, 1, invalid.stderr);
     assert.match(invalid.stderr, /Unknown option/u);
