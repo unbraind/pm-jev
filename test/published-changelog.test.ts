@@ -167,6 +167,14 @@ test("restored sections retain explicit, reviewed release tag sources", () => {
   }
 });
 
+/** Add a pending entry while retaining every release section byte for byte. */
+function withPendingEntry(markdown: string): string {
+  const unreleased = /^## Unreleased\n/mu;
+  const pending = "## Unreleased\n\n- Pending-only test entry.\n";
+  if (unreleased.test(markdown)) return markdown.replace(unreleased, pending);
+  return markdown.replace(/^## \d+\.\d+\.\d+(?:-\d+)? - /mu, `${pending}\n$&`);
+}
+
 test("full generation writes and checks the same corrected bytes", { timeout: 420_000, skip: missingHistory }, t => {
   const directory = scratch(t);
   const output = join(directory, "CHANGELOG.md");
@@ -216,8 +224,9 @@ test("full generation writes and checks the same corrected bytes", { timeout: 42
   const windowsCheck = run("changelog:check", [...args, "--check-pending"]);
   assert.equal(windowsCheck.status, 0, windowsCheck.stderr);
   assert.equal(readFileSync(output, "utf8"), crlf);
-  const pendingEdit = generated.toString("utf8").replace("## Unreleased\n", "## Unreleased\n\n- Pending-only test entry.\n");
+  const pendingEdit = withPendingEntry(generated.toString("utf8"));
   assert.notEqual(pendingEdit, generated.toString("utf8"));
+  assert.deepEqual(sections(Buffer.from(pendingEdit)), sections(generated));
   writeFileSync(output, pendingEdit);
   for (const mode of ["changelog:check", "changelog:full"]) {
     const flags = mode === "changelog:check" ? [] : ["--check-preview"];
@@ -351,7 +360,9 @@ test("accepted pending-only drift reports an unchanged file action", t => {
   const input = join(directory, "items.json");
   const output = join(directory, "CHANGELOG.md");
   const workflow = join(directory, "step-output");
-  const original = "# Changelog\n\n## Unreleased\n\n- Pending-only test entry.\n\n## 2026.12.16 - 2026-12-16\n\nNo changes.\n";
+  const release = "# Changelog\n\n## 2026.12.16 - 2026-12-16\n\nNo changes.\n";
+  const original = withPendingEntry(release);
+  assert.notEqual(original, release);
   writeFileSync(input, "[]");
   writeFileSync(output, original);
 
