@@ -6,9 +6,9 @@ status: open
 priority: 2
 tags[2]: "gh:unbraind/pm-jev#191","github_author:unbraind"
 created_at: "2026-12-16T04:12:26Z"
-updated_at: "2026-12-16T05:48:38.195Z"
+updated_at: "2026-12-16T06:00:38.215Z"
 author: pm-github
-comments[13]:
+comments[15]:
   - created_at: "2026-12-16T04:23:31.286Z"
     author: codex-agent
     text: Verified npm registry SHA-512 for pm-jev@2026.12.14 and exact file equality with v2026.12.14. Main c911aa1 and the retired candidate differ in the same 10 of 22 published sections. The exact byte comparison shows four changed heading dates and 45 missing exact bullet lines. Several missing lines are rewritten or show up elsewhere in the candidate. I will restore the artifact text and pin explicit sources for the 10 divergent sections.
@@ -49,6 +49,12 @@ comments[13]:
   - created_at: "2026-12-16T05:48:34.555Z"
     author: codex-agent
     text: "All 29 tagged changelog tests passed on the receipt follow-up. A separate non-Git test passed with the missing-destination JSON branch and a heading-only write. The previous launcher reported an unchanged action for the same heading-only write and omitted Unreleased from strict JSON drift. Both regressions were reproduced in a disposable copy using the prior committed launcher. Typecheck, test typecheck, lint, docstrings, public provenance, release identity, and release publish attestation passed."
+  - created_at: "2026-12-16T05:55:28.310Z"
+    author: codex-agent
+    text: "Exact head 0492bb6 passed Node 22, CodeQL, and Greptile. Node 26 ran its tests and found one remaining branch in the human-readable pending-only diagnostic. Added an assertion that the regular changelog check prints the pending-only explanation and leaves the file unchanged. Production code and coverage thresholds are unchanged in this follow-up."
+  - created_at: "2026-12-16T06:00:32.268Z"
+    author: codex-agent
+    text: "All 29 tagged changelog tests passed with the human-readable pending-only regression. The check printed the engine explanation and left the staged file byte-identical. Typecheck, test typecheck, lint, and the staged whitespace check passed. The published-section assertions and package byte proof are unchanged."
 files[5]{path,scope}:
   package-lock.json,project
   package.json,project

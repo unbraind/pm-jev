@@ -229,6 +229,11 @@ test("full generation writes and checks the same corrected bytes", { timeout: 42
     assert.ok(receipt.remedy);
     assert.equal(readFileSync(output, "utf8"), pendingEdit);
   }
+  const humanCheck = run("changelog:check", args);
+  assert.equal(humanCheck.status, 0, humanCheck.stderr);
+  assert.match(humanCheck.stderr, /Drift classification: pending_only/u);
+  assert.equal(readFileSync(output, "utf8"), pendingEdit);
+
   const strictPending = run("changelog:check", [...args, "--check-pending", "--json"]);
   assert.equal(strictPending.status, 1, strictPending.stderr);
   const strictReceipt = JSON.parse(strictPending.stdout) as { changed: boolean; drift: { changed_releases: string[] } };
