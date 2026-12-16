@@ -4,16 +4,16 @@
       "item": "pm-jev-5h61",
       "action": "needs_review",
       "candidates": [
-        64
+        88
       ],
       "missing_evidence": [
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
-          "reason": "Commit delivery evidence unavailable or incomplete."
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
         },
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
           "reason": "Commit delivery evidence unavailable or incomplete."
         }
@@ -23,16 +23,16 @@
       "item": "pm-jev-5jw9",
       "action": "needs_review",
       "candidates": [
-        64
+        88
       ],
       "missing_evidence": [
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
-          "reason": "Commit delivery evidence unavailable or incomplete."
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
         },
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
           "reason": "Commit delivery evidence unavailable or incomplete."
         }
@@ -42,16 +42,16 @@
       "item": "pm-jev-6psc",
       "action": "needs_review",
       "candidates": [
-        64
+        88
       ],
       "missing_evidence": [
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
-          "reason": "Commit delivery evidence unavailable or incomplete."
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
         },
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
           "reason": "Commit delivery evidence unavailable or incomplete."
         }
@@ -61,16 +61,16 @@
       "item": "pm-jev-bl8i",
       "action": "needs_review",
       "candidates": [
-        64
+        88
       ],
       "missing_evidence": [
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
-          "reason": "Commit delivery evidence unavailable or incomplete."
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
         },
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
           "reason": "Commit delivery evidence unavailable or incomplete."
         }
@@ -80,23 +80,35 @@
       "item": "pm-jev-dev-glob-cancellation",
       "action": "needs_review",
       "candidates": [
-        64
+        88
+      ],
+      "missing_evidence": [
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
+        },
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
+        }
       ]
     },
     {
       "item": "pm-jev-i3wg",
       "action": "needs_review",
       "candidates": [
-        64
+        88
       ],
       "missing_evidence": [
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
-          "reason": "Commit delivery evidence unavailable or incomplete."
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
         },
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
           "reason": "Commit delivery evidence unavailable or incomplete."
         }
@@ -106,44 +118,92 @@
       "item": "pm-jev-identity-unbrained",
       "action": "needs_review",
       "candidates": [
-        64
+        88
+      ],
+      "missing_evidence": [
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
+        },
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
+        }
       ]
     },
     {
       "item": "pm-jev-kix9",
       "action": "needs_review",
       "candidates": [
-        64
+        88
+      ],
+      "missing_evidence": [
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
+        },
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
+        }
       ]
     },
     {
       "item": "pm-jev-pre-create-guard",
       "action": "needs_review",
       "candidates": [
-        64
+        88
+      ],
+      "missing_evidence": [
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
+        },
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
+        }
       ]
     },
     {
       "item": "pm-jev-published-readme-169",
       "action": "needs_review",
       "candidates": [
-        64
+        88
+      ],
+      "missing_evidence": [
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
+        },
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
+        }
       ]
     },
     {
       "item": "pm-jev-q96v",
       "action": "needs_review",
       "candidates": [
-        64
+        88
       ],
       "missing_evidence": [
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
-          "reason": "Commit delivery evidence unavailable or incomplete."
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
         },
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
           "reason": "Commit delivery evidence unavailable or incomplete."
         }
@@ -153,37 +213,73 @@
       "item": "pm-jev-release-caller-rollout",
       "action": "needs_review",
       "candidates": [
-        64
+        88
+      ],
+      "missing_evidence": [
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
+        },
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
+        }
       ]
     },
     {
       "item": "pm-jev-sdk-host-alignment",
       "action": "needs_review",
       "candidates": [
-        64
+        88
+      ],
+      "missing_evidence": [
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
+        },
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
+        }
       ]
     },
     {
       "item": "pm-jev-settings-section-171",
       "action": "needs_review",
       "candidates": [
-        64
+        88
+      ],
+      "missing_evidence": [
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
+        },
+        {
+          "pr": 88,
+          "code": "head_evidence_unavailable",
+          "reason": "Commit delivery evidence unavailable or incomplete."
+        }
       ]
     },
     {
       "item": "pm-jev-v2la",
       "action": "needs_review",
       "candidates": [
-        64
+        88
       ],
       "missing_evidence": [
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
-          "reason": "Commit delivery evidence unavailable or incomplete."
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
         },
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
           "reason": "Commit delivery evidence unavailable or incomplete."
         }
@@ -193,16 +289,16 @@
       "item": "pm-jev-xgo9",
       "action": "needs_review",
       "candidates": [
-        64
+        88
       ],
       "missing_evidence": [
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
-          "reason": "Commit delivery evidence unavailable or incomplete."
+          "reason": "GitHub GET /repos/unbraind/pm-jev/pulls/88 failed; verify token read access and retry."
         },
         {
-          "pr": 64,
+          "pr": 88,
           "code": "head_evidence_unavailable",
           "reason": "Commit delivery evidence unavailable or incomplete."
         }
