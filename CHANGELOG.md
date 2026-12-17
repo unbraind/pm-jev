@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Use pm-changelog own-tag headings for published sections ([pm-jev-github-21e139da0658-199](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-199.toon))
+
 ## 2026.12.17 - 2026-12-17
 
 ### Fixed
