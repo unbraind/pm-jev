@@ -2,12 +2,17 @@ id: pm-jev-github-21e139da0658-199
 title: Use pm-changelog own-tag headings for published sections
 description: "GH issue #199: https://github.com/unbraind/pm-jev/issues/199 · author @unbraind · created 2026-12-17T04:27:19Z · updated 2026-12-17T04:27:19Z"
 type: Issue
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-jev#199","github_author:unbraind"
 created_at: "2026-12-17T04:27:19Z"
-updated_at: "2026-12-17T11:16:44.075Z"
+updated_at: "2026-12-17T12:19:36.183Z"
+closed_at: "2026-12-17T12:19:36.172Z"
+completed_at: "2026-12-17T12:17:52.000Z"
 author: pm-github
+resolution: Implemented and merged in #201 (affad7f).
+expected_result: The change described by this item is on main.
+actual_result: "Merged in #201 as affad7f; checks successful at head fa67d67: CodeQL, codeql, test (22), test (26)."
 comments[9]{created_at,author,text}:
   "2026-12-17T10:04:06.588Z",codex-agent,Imported #199 and captured both npm release artifacts. Comparing the pinned generator with the current launcher before changing the heading path.
   "2026-12-17T10:06:45.490Z",codex-agent,"Reproduced three later dates with native 2026.12.16 while the launcher renders the own-tag dates. The 2026.12.17 native full Markdown preview equals the current launcher byte for byte with the three headingTag fields set. The native JSON release row for November 26 still reports November 27, while its archived Markdown correctly uses November 26. The November 26 override stays unchanged."
@@ -27,6 +32,7 @@ tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
   node --test --test-concurrency=2 test/changelog-dependencies.test.ts test/published-changelog.test.ts,project,900,codex-agent,"2026-12-17T10:09:30.781Z",local_mutation,feat/heading-tag-1217
 docs[1]{path,scope}:
   README.md,project
+close_reason: "Delivered by #201 \"Use own-tag headings for published changelog sections\" (merged as affad7f). Checks successful at the PR head fa67d67: CodeQL, codeql, test (22), test (26)."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-17T04:27:19Z"
