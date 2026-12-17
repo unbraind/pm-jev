@@ -903,11 +903,13 @@ See [the v0 validation receipt](docs/v0-validation.md) for measured evidence.
 
 The daily release workflow generates CHANGELOG.md and release notes with pm-changelog.
 The published section overrides in `package.json` retain the historical entries
-verified against `pm-jev@2026.12.14` on npm. The package changelog commands
-keep the original tag dates for 2026.11.29, 2026.11.26, 2026.11.19 and 2026.11.16.
-Fetch release tags before running `npm run changelog:full` or `npm run changelog:check`. The JSON
-release rows describe current tracker items and dependency attribution. The
-`published_section_overrides` Markdown contains the archived release prose.
+verified against `pm-jev@2026.12.14` on npm. The `headingTag` fields select the
+original release dates for 2026.11.29, 2026.11.19 and 2026.11.16 while their
+bodies come from `v2026.12.14`. The November 26 section uses `v2026.11.26`
+for both. Fetch release tags before running `npm run changelog:full` or
+`npm run changelog:check`. The JSON release rows describe tracker items and
+dependency attribution. The `published_section_overrides` Markdown carries
+the archived release prose and records the explicit heading source when set.
 Generation and drift checks include closed and in-progress implementations;
 tracker closure remains the orchestrator's verification step.
 Dependency installation, builds, checks and packing run with
