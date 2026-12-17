@@ -483,6 +483,24 @@ test("JSON summaries require a verified source before replacing tracker-window d
   assert.deepEqual(entries.filter(row => row.version === "2026.11.26").map(row => row.heading), ["2026.11.26 - 2026-11-27"]);
 });
 
+for (const version of ["2026.11.29", "2026.11.26"]) {
+  for (const selector of [["--release-version", version], [`--release-version=${version}`]]) {
+    test(`single-release summary uses the verified heading with ${selector.join(" ")}`, { skip: missingHistory }, () => {
+      const result = spawnSync(process.execPath, [
+        join(root, "scripts", "pm-changelog.ts"), ...selector, "--summary", "--format=json",
+        "--pm-root", ".agents/pm", "--pm-bin", "./node_modules/.bin/pm",
+        "--pm-arg=--output-budget", "--pm-arg=unbounded", "--pm-arg=--output-limit", "--pm-arg=unbounded",
+        "--status", "closed,in_progress", "--respect-item-release", "--dependency-updates",
+      ], { cwd: root, env: childEnv, encoding: "utf8" });
+      assert.ifError(result.error);
+      assert.equal(result.status, 0, result.stderr);
+      const { entries } = JSON.parse(result.stdout) as { entries: { version: string; heading: string }[] };
+      const headings = new Set(entries.filter(row => row.version === version).map(row => row.heading));
+      assert.deepEqual([...headings], [releaseHeading(version).slice(3)]);
+    });
+  }
+}
+
 test("accepted pending-only drift reports an unchanged file action", t => {
   const directory = scratch(t);
   const input = join(directory, "items.json");

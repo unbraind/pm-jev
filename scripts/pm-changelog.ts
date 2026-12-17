@@ -44,9 +44,12 @@ function normalizeEndings(markdown: string): string {
 /** Use the engine's verified archive heading for compact rows and own-tag replacement rows. */
 function correctProjection(output: string, args: string[]): string {
   const projection = JSON.parse(output) as Projection;
-  const selectsTags = ["--all-release-tags", "--until-release-tag"].some(
-    /** Match the engine options that select tagged sections. */
-    flag => args.includes(flag));
+  const releaseSelectors = [
+    "--all-release-tags", "--until-release-tag", "--version", "--release-version", "--release-version-from-package",
+  ];
+  const selectsTags = args.some(
+    /** Match the engine's release selectors in either argv spelling. */
+    arg => releaseSelectors.includes(arg.split("=", 1)[0]));
   const document = projection.entries && selectsTags && !args.includes("--stdin")
     ? render([...args.filter(
       /** Request the verified archive receipts alongside the selected release rows. */
