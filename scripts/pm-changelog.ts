@@ -1,4 +1,4 @@
-/** Compose the published section bodies with their independently verified release headings. */
+/** Run the repository changelog commands with their existing file and workflow receipts. */
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -9,9 +9,10 @@ import type { ChangelogDriftResult } from "pm-changelog";
 
 const engine = fileURLToPath(import.meta.resolve("pm-changelog/cli"));
 
-// The file generator can select v2026.11.26 directly. Its structured
-// release rows still derive headings independently of the selected block.
-const headings = new Map([
+// Compact summary rows still take their dates from tracker windows. The
+// full JSON document honors headingTag for sections with a separate heading
+// source. Its November 26 row still uses a tracker-window date.
+const summaryHeadings = new Map([
   ["2026.11.29 - 2026-12-01", "2026.11.29 - 2026-11-29"],
   ["2026.11.26 - 2026-11-27", "2026.11.26 - 2026-11-26"],
   ["2026.11.19 - 2026-11-20", "2026.11.19 - 2026-11-19"],
@@ -37,14 +38,6 @@ interface Receipt {
 interface Projection {
   releases?: { heading: string }[];
   entries?: { heading: string }[];
-  published_section_overrides?: { markdown: string }[];
-}
-
-/** Replace reviewed level-two headings while retaining each line's original terminator. */
-function editHeadings(markdown: string, edits = headings): string {
-  return markdown.replace(/^## (.+)$/gmu,
-    /** Keep every heading outside the reviewed list byte-identical. */
-    (_line, heading: string) => `## ${edits.get(heading) ?? heading}`);
 }
 
 /** Preserve the generator's CRLF equivalence for file checks. */
@@ -52,14 +45,14 @@ function normalizeEndings(markdown: string): string {
   return markdown.replaceAll("\r\n", "\n");
 }
 
-/** Normalize displayed dates and the archival Markdown carried by structured output. */
+/** Preserve the existing dates in structured rows the engine still derives from tracker windows. */
 function correctProjection(output: string): string {
   const projection = JSON.parse(output) as Projection;
-  for (const release of [...(projection.releases ?? []), ...(projection.entries ?? [])]) {
-    release.heading = headings.get(release.heading) ?? release.heading;
+  for (const entry of projection.entries ?? []) {
+    entry.heading = summaryHeadings.get(entry.heading) ?? entry.heading;
   }
-  for (const source of projection.published_section_overrides ?? []) {
-    source.markdown = editHeadings(source.markdown);
+  for (const release of projection.releases ?? []) {
+    if (release.heading === "2026.11.26 - 2026-11-27") release.heading = "2026.11.26 - 2026-11-26";
   }
   return JSON.stringify(projection, null, 2) + "\n";
 }
@@ -91,7 +84,7 @@ function workflowPath(args: string[], flag: string, variable: string): string | 
   return path;
 }
 
-/** Write the usual GitHub step outputs from the final, corrected file result. */
+/** Write the usual GitHub step outputs from the final file result. */
 function writeGitHubOutput(path: string, receipt: Receipt): void {
   const fields = {
     output: receipt.output,
@@ -123,19 +116,7 @@ function staged(args: string[], existing: string | undefined, write: boolean): R
   }
 }
 
-/** Ask the engine to classify pending-only drift using its original tag headings. */
-function pendingReceipt(args: string[], existing: string, raw: string): Receipt | undefined {
-  const reversed = new Map<string, string>();
-  const normalized = normalizeEndings(raw);
-  for (const [artifact, corrected] of headings) {
-    if (normalized.includes(`## ${artifact}\n`)) reversed.set(corrected, artifact);
-  }
-  return staged([...args.filter(
-    /** Run the comparison rather than another stdout preview. */
-    arg => arg !== "--check-preview" && arg !== "--stdout"), "--check"], editHeadings(existing, reversed), false);
-}
-
-/** Use the native write or read-only plan, then correct the package's published headings. */
+/** Use the native renderer with the repository's existing check and workflow output semantics. */
 function main(args: string[]): void {
   const format = argument(args, ["--format"], "");
   const projection = (args.includes("--changelog-json") || format.trim().toLowerCase() === "json")
@@ -157,7 +138,7 @@ function main(args: string[]): void {
   const workflowOutput = workflowPath(args, "--github-output", "GITHUB_OUTPUT");
   const workflowSummary = workflowPath(args, "--github-step-summary", "GITHUB_STEP_SUMMARY");
   const generatorArgs = args.filter(
-    /** The workflow files must receive the corrected bytes and receipts. */
+    /** Write the workflow files from the same plan as the output. */
     arg => arg !== "--github-output" && arg !== "--github-step-summary");
 
   const output = resolve(argument(args, ["--output", "-o"], "CHANGELOG.md"));
@@ -175,11 +156,15 @@ function main(args: string[]): void {
     return;
   }
 
-  const markdown = editHeadings(plan.markdown);
+  const markdown = plan.markdown;
   const bytesChanged = existing !== markdown;
   const changed = write ? bytesChanged : normalizeEndings(existing ?? "") !== normalizeEndings(markdown);
-  const pending = check && !strict && changed && existing !== undefined && editHeadings(existing) === existing
-    ? pendingReceipt(generatorArgs, existing, plan.markdown)
+  // The preview already distinguishes released drift. Ask for the full check
+  // receipt only when that preview accepts a file whose content differs.
+  const pending = check && !strict && changed && !plan.changed
+    ? staged([...generatorArgs.filter(
+      /** Run the comparison rather than another stdout preview. */
+      arg => arg !== "--check-preview" && arg !== "--stdout"), "--check"], existing, false)
     : undefined;
   const filePlan = !stdout || checkPreview || args.includes("--all-release-tags") || plan.mode === "prepend";
   const receipt: Receipt = {
@@ -188,7 +173,6 @@ function main(args: string[]): void {
   if (filePlan) {
     receipt.changed = changed && pending === undefined;
     if (!receipt.changed) receipt.action = "unchanged";
-    else if (plan.action === "unchanged") receipt.action = "replaced";
   }
   if (pending) {
     receipt.classification = pending.classification;

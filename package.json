@@ -102,7 +102,7 @@
     "c8": "^12.0.0",
     "eslint": "10.17.0",
     "jscpd": "5.4.3",
-    "pm-changelog": "2026.12.16",
+    "pm-changelog": "2026.12.17",
     "pm-ops": "2026.12.13",
     "typescript": "7.0.2",
     "yaml": "2.9.1"
@@ -194,6 +194,7 @@
     "publishedSectionOverrides": {
       "2026.11.29": {
         "tag": "v2026.12.14",
+        "headingTag": "v2026.11.29",
         "relocateDisplacedEntries": {}
       },
       "2026.11.26": {
@@ -206,10 +207,12 @@
       },
       "2026.11.19": {
         "tag": "v2026.12.14",
+        "headingTag": "v2026.11.19",
         "relocateDisplacedEntries": {}
       },
       "2026.11.16": {
         "tag": "v2026.12.14",
+        "headingTag": "v2026.11.16",
         "relocateDisplacedEntries": {}
       },
       "2026.11.7": {

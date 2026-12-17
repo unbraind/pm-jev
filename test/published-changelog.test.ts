@@ -4,12 +4,16 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import test, { type TestContext } from "node:test";
 import { npmInvocation } from "./admission-install-fixtures.ts";
 
 const root = resolve(import.meta.dirname, "..");
 const baselineTag = "v2026.12.14";
 const artifactHash = "ba6b728377b052b311e14c33002e6b401becdfde903135b734aa579f9da1648c";
+const latestArtifactTag = "v2026.12.16";
+const latestArtifactHash = "ffcd12a8c6eec1a468aa50eba1c98ea38c637d039c5d2a103d52ce95859a10bb";
+const ownHeadingVersions = ["2026.11.29", "2026.11.19", "2026.11.16"];
 const changelog = readFileSync(join(root, "CHANGELOG.md"));
 const manifest = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
   scripts: Record<string, string>;
@@ -60,8 +64,9 @@ function scratch(t: TestContext): string {
 }
 
 /** Invoke a package-owned changelog entry point with the real generator and tracker. */
-function run(script: string, args: string[] = [], extraEnv: NodeJS.ProcessEnv = {}) {
+function run(script: string, args: string[] = [], extraEnv: NodeJS.ProcessEnv = {}, direct = false) {
   const [bin, ...configured] = manifest.scripts[script].split(" ");
+  if (direct) configured[0] = fileURLToPath(import.meta.resolve("pm-changelog/cli"));
   const result = spawnSync(bin === "node" ? process.execPath : bin, [...configured, "--no-verify-remote-release-tags", ...args], {
     cwd: root, env: { ...childEnv, ...extraEnv }, encoding: "utf8", maxBuffer: 8 * 1024 * 1024,
   });
@@ -137,6 +142,52 @@ test("the release tags independently verify the registry baseline and offline se
   }
 });
 
+/** Read published bullets with the same trailing whitespace tolerance as the release watch. */
+function bullets(markdown: string): string[] {
+  return markdown.split(/\r?\n/u).filter(line => line.startsWith("- ")).map(line => line.trimEnd());
+}
+
+/** Refuse duplicate list entries in a release even when their Markdown escapes differ. */
+function assertNoDuplicateBullets(markdown: Buffer): void {
+  for (const section of markdown.toString("utf8").split(/^## /mu).slice(1)) {
+    const seen = new Set<string>();
+    const heading = section.split("\n", 1)[0];
+    for (const bullet of bullets(section)) {
+      const unescaped = bullet.replace(/\\([!-/:-@\x5b-`{-~])/gu, "$1");
+      assert.ok(!seen.has(unescaped), `${heading} repeats ${unescaped}`);
+      seen.add(unescaped);
+    }
+  }
+}
+
+test("#199 retains every bullet in the two verified npm releases", {
+  skip: missingHistory || (!availableTags.has(latestArtifactTag) && "the verified latest artifact tag is required"),
+}, () => {
+  for (const [tag, hash, bulletCount] of [
+    [baselineTag, artifactHash, 120],
+    [latestArtifactTag, latestArtifactHash, 121],
+  ] as const) {
+    const artifact = taggedChangelog(tag);
+    assert.equal(createHash("sha256").update(artifact).digest("hex"), hash);
+    let count = 0;
+    for (const [version, published] of sections(artifact)) {
+      const actual = current.get(version);
+      assert.ok(actual, version);
+      const originalBullets = bullets(published.body.toString("utf8"));
+      count += originalBullets.length;
+      assert.deepEqual(bullets(actual.body.toString("utf8")), originalBullets, version);
+      assert.deepEqual(actual.body, published.body, version);
+      if (tag === latestArtifactTag) assert.deepEqual(actual.heading, published.heading, version);
+    }
+    assert.equal(count, bulletCount, tag);
+  }
+});
+
+test("#199 has no duplicate bullets after decoding CommonMark punctuation escapes", () => {
+  assertNoDuplicateBullets(changelog);
+  assert.throws(() => assertNoDuplicateBullets(Buffer.from("## Unreleased\n- item.\n- item\\.\n")), /repeats/u);
+});
+
 for (const version of expected.keys()) {
   /** Check both independent sources for this version. */
   test(`${version} keeps the original heading and the npm-published body`, () => {
@@ -162,7 +213,9 @@ test("restored sections retain explicit, reviewed release tag sources", () => {
   assert.deepEqual(Object.keys(overrides).sort(), restored.sort());
   for (const version of restored) {
     assert.deepEqual(overrides[version], {
-      tag: version === "2026.11.26" ? "v2026.11.26" : baselineTag, relocateDisplacedEntries: {},
+      tag: version === "2026.11.26" ? "v2026.11.26" : baselineTag,
+      ...(ownHeadingVersions.includes(version) ? { headingTag: tagFor(version) } : {}),
+      relocateDisplacedEntries: {},
     }, version);
   }
 });
@@ -191,15 +244,19 @@ test("full generation writes and checks the same corrected bytes", { timeout: 42
   const first = run("changelog:full", args);
   assert.equal(first.status, 0, first.stderr);
   const generated = readFileSync(output);
+  const nativePreview = run("changelog:full", [...args, "--stdout"], {}, true);
+  assert.equal(nativePreview.status, 0, nativePreview.stderr);
+  assert.deepEqual(Buffer.from(nativePreview.stdout), generated);
+  assertNoDuplicateBullets(generated);
   for (const version of expected.keys()) assertSection(sections(generated), version);
   const second = run("changelog:full", args);
   assert.equal(second.status, 0, second.stderr);
   assert.deepEqual(readFileSync(output), generated);
-  const nativeHeadings = generated.toString("utf8")
+  const staleHeadings = generated.toString("utf8")
     .replace("## 2026.11.29 - 2026-11-29", "## 2026.11.29 - 2026-12-01")
     .replace("## 2026.11.19 - 2026-11-19", "## 2026.11.19 - 2026-11-20")
     .replace("## 2026.11.16 - 2026-11-16", "## 2026.11.16 - 2026-11-17");
-  writeFileSync(output, nativeHeadings);
+  writeFileSync(output, staleHeadings);
   const corrected = run("changelog:full", [...args, "--json"]);
   assert.equal(corrected.status, 0, corrected.stderr);
   const correctedReceipt = JSON.parse(corrected.stdout) as { changed: boolean; action: string };
@@ -266,13 +323,35 @@ test("prepend and release notes keep both sources in Markdown and JSON", { timeo
   assert.equal(structured.status, 0, structured.stderr);
   const document = JSON.parse(structured.stdout) as {
     releases: { heading: string; version: string }[];
-    published_section_overrides: { version: string; markdown: string }[];
+    published_section_overrides: { version: string; markdown: string; tag: string; headingTag?: string }[];
   };
   for (const version of expected.keys()) {
     assert.equal(document.releases.find(release => release.version === version)?.heading, releaseHeading(version).slice(3));
   }
   for (const { version, markdown } of document.published_section_overrides) {
     assertSection(sections(Buffer.from(markdown)), version);
+  }
+
+  const direct = run("changelog:full", ["--format", "JSON"], {}, true);
+  assert.equal(direct.status, 0, direct.stderr);
+  const native = JSON.parse(direct.stdout) as typeof document;
+  for (const version of ownHeadingVersions) {
+    const selected = native.published_section_overrides.find(entry => entry.version === version);
+    assert.equal(selected?.tag, baselineTag, version);
+    assert.equal(selected.headingTag, tagFor(version), version);
+    assert.equal(native.releases.find(release => release.version === version)?.heading, releaseHeading(version).slice(3));
+  }
+  assert.deepEqual(native.published_section_overrides, document.published_section_overrides);
+  assert.deepEqual(native.releases.filter(release => release.version !== "2026.11.26"),
+    document.releases.filter(release => release.version !== "2026.11.26"));
+
+  const summaryRows = run("changelog:full", ["--summary", "--format=json"]);
+  assert.equal(summaryRows.status, 0, summaryRows.stderr);
+  const { entries } = JSON.parse(summaryRows.stdout) as { entries: typeof document.releases };
+  for (const version of ownHeadingVersions) {
+    const rows = entries.filter(entry => entry.version === version);
+    assert.ok(rows.length, version);
+    for (const row of rows) assert.equal(row.heading, releaseHeading(version).slice(3));
   }
 });
 
@@ -346,13 +425,13 @@ test("the launcher preserves read-only exports, creation, and refusal in a non-G
   assert.equal(missingFormat.status, 1, missingFormat.stderr);
   assert.match(missingFormat.stderr, /--format requires a value/u);
   assert.equal(render(["--check"]).status, 0);
-  writeFileSync(output, "# Changelog\n\n## 2026.11.29 - 2026-12-01\n\nNo changes.\n");
+  writeFileSync(output, "# Changelog\n\n## 2026.11.30 - 2026-11-30\n\nNo changes.\n");
   const headingOnly = render(["--version", "2026.11.29", "--date", "2026-12-01", "--json"]);
   assert.equal(headingOnly.status, 0, headingOnly.stderr);
   const written = JSON.parse(headingOnly.stdout) as { changed: boolean; action: string };
   assert.equal(written.changed, true);
   assert.equal(written.action, "replaced");
-  assert.match(readFileSync(output, "utf8"), /^## 2026\.11\.29 - 2026-11-29$/mu);
+  assert.match(readFileSync(output, "utf8"), /^## 2026\.11\.29 - 2026-12-01$/mu);
 });
 
 test("accepted pending-only drift reports an unchanged file action", t => {
