@@ -9,16 +9,6 @@ import type { ChangelogDriftResult } from "pm-changelog";
 
 const engine = fileURLToPath(import.meta.resolve("pm-changelog/cli"));
 
-// Compact summary rows still take their dates from tracker windows. The
-// full JSON document honors headingTag for sections with a separate heading
-// source. Its November 26 row still uses a tracker-window date.
-const summaryHeadings = new Map([
-  ["2026.11.29 - 2026-12-01", "2026.11.29 - 2026-11-29"],
-  ["2026.11.26 - 2026-11-27", "2026.11.26 - 2026-11-26"],
-  ["2026.11.19 - 2026-11-20", "2026.11.19 - 2026-11-19"],
-  ["2026.11.16 - 2026-11-17", "2026.11.16 - 2026-11-16"],
-]);
-
 interface Receipt {
   output: string;
   mode: string;
@@ -35,9 +25,15 @@ interface Receipt {
   drift?: ChangelogDriftResult;
 }
 
+interface ProjectionRow {
+  version: string;
+  heading: string;
+}
+
 interface Projection {
-  releases?: { heading: string }[];
-  entries?: { heading: string }[];
+  releases?: ProjectionRow[];
+  entries?: ProjectionRow[];
+  published_section_overrides?: { version: string; tag: string; headingTag?: string; markdown: string }[];
 }
 
 /** Preserve the generator's CRLF equivalence for file checks. */
@@ -45,14 +41,26 @@ function normalizeEndings(markdown: string): string {
   return markdown.replaceAll("\r\n", "\n");
 }
 
-/** Preserve the existing dates in structured rows the engine still derives from tracker windows. */
-function correctProjection(output: string): string {
+/** Use the engine's verified archive heading for compact rows and own-tag replacement rows. */
+function correctProjection(output: string, args: string[]): string {
   const projection = JSON.parse(output) as Projection;
-  for (const entry of projection.entries ?? []) {
-    entry.heading = summaryHeadings.get(entry.heading) ?? entry.heading;
+  const selectsTags = ["--all-release-tags", "--until-release-tag"].some(
+    /** Match the engine options that select tagged sections. */
+    flag => args.includes(flag));
+  const document = projection.entries && selectsTags && !args.includes("--stdin")
+    ? render([...args.filter(
+      /** Request the verified archive receipts alongside the selected release rows. */
+      arg => arg !== "--summary"), "--changelog-json"], true).stdout
+    : output;
+  const published = (JSON.parse(document || output) as Projection).published_section_overrides ?? [];
+  const headings = new Map<string, string>();
+  for (const { version, tag, headingTag, markdown } of published) {
+    if ((headingTag ?? tag) === `v${version}`) {
+      headings.set(version, markdown.split(/\r?\n/u, 1)[0].slice(3));
+    }
   }
-  for (const release of projection.releases ?? []) {
-    if (release.heading === "2026.11.26 - 2026-11-27") release.heading = "2026.11.26 - 2026-11-26";
+  for (const row of [...(projection.releases ?? []), ...(projection.entries ?? [])]) {
+    row.heading = headings.get(row.version) ?? row.heading;
   }
   return JSON.stringify(projection, null, 2) + "\n";
 }
@@ -126,7 +134,7 @@ function main(args: string[]): void {
     arg => ["--summary", "--suggest-semver", "--audit-evidence", "--help", "-h"].includes(arg))) {
     const result = render(args);
     process.exitCode = Number(result.status !== 0);
-    if (result.status === 0) process.stdout.write(projection ? correctProjection(result.stdout) : result.stdout);
+    if (result.status === 0) process.stdout.write(projection ? correctProjection(result.stdout, args) : result.stdout);
     return;
   }
 

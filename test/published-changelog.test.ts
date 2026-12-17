@@ -434,6 +434,55 @@ test("the launcher preserves read-only exports, creation, and refusal in a non-G
   assert.match(readFileSync(output, "utf8"), /^## 2026\.11\.29 - 2026-12-01$/mu);
 });
 
+test("explicit dates stay consistent across tracker-only Markdown and JSON", t => {
+  const directory = scratch(t);
+  const input = join(directory, "items.json");
+  const items = JSON.stringify([{ title: "Explicit date fixture", type: "Issue", status: "closed" }]);
+  writeFileSync(input, items);
+  const flags = ["--version", "2026.11.26", "--date", "2026-11-27", "--include-empty"];
+  const launcher = join(root, "scripts", "pm-changelog.ts");
+
+  const markdown = execFileSync(process.execPath, [launcher, "--input", input, ...flags, "--stdout"],
+    { cwd: directory, env: childEnv, encoding: "utf8" });
+  assert.match(markdown, /^## 2026\.11\.26 - 2026-11-27$/mu);
+
+  for (const [options, key] of [[["--format=json"], "releases"], [["--summary", "--format=json"], "entries"]] as const) {
+    const json = execFileSync(process.execPath, [launcher, "--input", input, ...flags, ...options],
+      { cwd: directory, env: childEnv, encoding: "utf8" });
+    const parsed = JSON.parse(json) as Record<string, { heading: string }[]>;
+    assert.deepEqual(parsed[key].map(row => row.heading), ["2026.11.26 - 2026-11-27"]);
+  }
+});
+
+test("JSON summaries require a verified source before replacing tracker-window dates", { skip: missingHistory }, () => {
+  const format = ["--summary", "--format=json"];
+  const flags = ["--release-version", "2026.11.29", ...format];
+
+  /** Read the nonempty set of headings from the summary of the requested release. */
+  function headings(output: string): string[] {
+    const { entries } = JSON.parse(output) as { entries: { version: string; heading: string }[] };
+    const selected = entries.filter(row => row.version === "2026.11.29");
+    assert.ok(selected.length > 0);
+    return [...new Set(selected.map(row => row.heading))];
+  }
+
+  const verified = run("release:notes", flags);
+  assert.equal(verified.status, 0, verified.stderr);
+  assert.deepEqual(headings(verified.stdout), ["2026.11.29 - 2026-11-29"]);
+
+  const unverified = run("release:notes", [...flags, "--history-path", "README.md"]);
+  assert.equal(unverified.status, 0, unverified.stderr);
+  assert.deepEqual(headings(unverified.stdout), ["2026.11.29 - 2026-12-01"]);
+
+  const stdinSummary = execFileSync(process.execPath, [
+    join(root, "scripts", "pm-changelog.ts"), "--stdin", "--version", "2026.11.26",
+    "--date", "2026-11-27", "--include-empty", "--all-release-tags", "--no-verify-remote-release-tags",
+    ...format,
+  ], { cwd: root, env: childEnv, encoding: "utf8", input: '[{"title":"Explicit date fixture","type":"Issue","status":"closed"}]' });
+  const { entries } = JSON.parse(stdinSummary) as { entries: { version: string; heading: string }[] };
+  assert.deepEqual(entries.filter(row => row.version === "2026.11.26").map(row => row.heading), ["2026.11.26 - 2026-11-27"]);
+});
+
 test("accepted pending-only drift reports an unchanged file action", t => {
   const directory = scratch(t);
   const input = join(directory, "items.json");
