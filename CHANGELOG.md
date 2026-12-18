@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 2026.12.18 - 2026-12-18
 
 ### Fixed
 
 - Use pm-changelog own-tag headings for published sections ([pm-jev-github-21e139da0658-199](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-199.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group with 2 updates ([#203](https://github.com/unbraind/pm-jev/pull/203))
 
 ## 2026.12.17 - 2026-12-17
 
