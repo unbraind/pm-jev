@@ -2,9 +2,18 @@
 
 ## Unreleased
 
+### Fixed
+
+- Read jev settings through the SDK section API and refuse malformed settings ([pm-jev-settings-section-171](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-settings-section-171.toon))
+- README still says the published package is unreleased ([pm-jev-published-readme-169](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-published-readme-169.toon))
+
+### Closed
+
+- Closed: Preserve PM Jev’s published changelog when upgrading the PM toolchain ([pm-jev-github-21e139da0658-188](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-188.toon))
+
 ### Dependencies
 
-- Bump the pm-toolchain group with 3 updates
+- Bump the pm-toolchain group with 3 updates ([#210](https://github.com/unbraind/pm-jev/pull/210))
 
 ## 2026.12.22 - 2026-12-22
 
