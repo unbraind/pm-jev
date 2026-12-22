@@ -471,8 +471,11 @@ test("JSON summaries require a verified source before replacing tracker-window d
   assert.deepEqual(headings(verified.stdout), ["2026.11.29 - 2026-11-29"]);
 
   const unverified = run("release:notes", [...flags, "--history-path", "README.md"]);
-  assert.equal(unverified.status, 0, unverified.stderr);
-  assert.deepEqual(headings(unverified.stdout), ["2026.11.29 - 2026-12-01"]);
+  assert.equal(unverified.status, 1, unverified.stdout);
+  assert.equal(unverified.stdout, "");
+  const { error } = JSON.parse(unverified.stderr) as { error: { code: string; message: string } };
+  assert.equal(error.code, "INVALID_PUBLISHED_SECTION_OVERRIDE");
+  assert.match(error.message, /Tag v2026\.12\.14 does not publish a usable section for 2026\.11\.29/u);
 
   const stdinSummary = execFileSync(process.execPath, [
     join(root, "scripts", "pm-changelog.ts"), "--stdin", "--version", "2026.11.26",
@@ -480,7 +483,7 @@ test("JSON summaries require a verified source before replacing tracker-window d
     ...format,
   ], { cwd: root, env: childEnv, encoding: "utf8", input: '[{"title":"Explicit date fixture","type":"Issue","status":"closed"}]' });
   const { entries } = JSON.parse(stdinSummary) as { entries: { version: string; heading: string }[] };
-  assert.deepEqual(entries.filter(row => row.version === "2026.11.26").map(row => row.heading), ["2026.11.26 - 2026-11-27"]);
+  assert.deepEqual(entries.filter(row => row.version === "2026.11.26").map(row => row.heading), [releaseHeading("2026.11.26").slice(3)]);
 });
 
 for (const version of ["2026.11.29", "2026.11.26"]) {
