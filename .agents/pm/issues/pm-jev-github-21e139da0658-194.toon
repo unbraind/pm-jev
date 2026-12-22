@@ -1,15 +1,16 @@
 id: pm-jev-github-21e139da0658-194
 title: "Daily Release preparation fails: the published-changelog test needs an Unreleased heading that a release commit no longer has"
-description: "GH issue #194: https://github.com/unbraind/pm-jev/issues/194 · author @unbraind · created 2026-12-16T07:03:10Z · updated 2026-12-16T07:03:10Z"
+description: "GH issue #194: https://github.com/unbraind/pm-jev/issues/194 · author @unbraind · state reason completed · created 2026-12-16T07:03:10Z · updated 2026-12-16T07:46:22Z"
 type: Issue
 status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-jev#194","github_author:unbraind"
 created_at: "2026-12-16T07:03:10Z"
-updated_at: "2026-12-16T08:25:43.713Z"
-closed_at: "2026-12-16T08:25:43.616Z"
-completed_at: "2026-12-16T08:25:43.616Z"
+updated_at: "2026-12-22T17:46:41.795Z"
+closed_at: "2026-12-16T07:46:22Z"
+completed_at: "2026-12-16T07:46:22Z"
 author: pm-github
+release: v2026.12.16
 resolution: Implemented and merged in #195 (04326f5).
 expected_result: The change described by this item is on main.
 actual_result: "Merged in #195 as 04326f5; checks successful at head 046febe: CodeQL, codeql, test (22), test (26)."
@@ -25,15 +26,15 @@ tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
   node --test --test-concurrency=2 test/published-changelog.test.ts test/changelog-dependencies.test.ts test/release-workflow.test.ts test/identity-audit.test.ts test/release-identity.test.ts test/source-provenance.test.ts test/admission-docs-install.test.ts,project,1200,codex-agent,"2026-12-16T07:10:53.504Z",local_mutation,fix/release-commit-changelog-test-1216
 docs[1]{path,scope,note}:
   docs/release-caller-rollout.md,project,Daily Release caller and verification contract
-close_reason: "Delivered by #195 \"Keep the pending changelog test valid in release commits\" (merged as 04326f5). Checks successful at the PR head 046febe: CodeQL, codeql, test (22), test (26)."
-github_close_reason: ""
-github_closed_at: ""
+close_reason: "Closed on GitHub as completed on 2026-12-16T07:46:22Z; closing PR https://github.com/unbraind/pm-jev/pull/195 (\"Keep the pending changelog test valid in release commits\")"
+github_close_reason: "Closed on GitHub as completed on 2026-12-16T07:46:22Z; closing PR https://github.com/unbraind/pm-jev/pull/195 (\"Keep the pending changelog test valid in release commits\")"
+github_closed_at: "2026-12-16T07:46:22Z"
 github_created_at: "2026-12-16T07:03:10Z"
 github_link_only: false
 github_number: 194
-github_release: ""
-github_state: open
-github_state_reason: unspecified
-github_updated_at: "2026-12-16T07:03:10Z"
+github_release: v2026.12.16
+github_state: closed
+github_state_reason: completed
+github_updated_at: "2026-12-16T07:46:22Z"
 github_url: "https://github.com/unbraind/pm-jev/issues/194"
 body: "The Daily Release preparation of 2026-12-16 (run 49739252829, job `release / prepare`, step `Run release checks`) failed in `test/published-changelog.test.ts`, *full generation writes and checks the same corrected bytes* (line 220):\n\n```\nAssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to: '# Changelog\\n\\n## 2026.12.16 - 2026-12-16\\n...\n```\n\nThe test builds its pending-only fixture with `generated.replace(\"## Unreleased\\n\", ...)`. On main the generated changelog has an `## Unreleased` section, but in the release commit the preparation bumps the version to 2026.12.16 and the section becomes `## 2026.12.16 - 2026-12-16`, so the replace is a no-op and `assert.notEqual` fails. The rest of the test then does not run, which also drops branch coverage to 99.97% (`Error: 99.97% branch coverage does not meet threshold of 100%`).\n\n**Expected:** the test passes both on main and in a release commit. Build the pending-only edit without depending on an existing Unreleased heading (insert one before the first release section when it is missing), and prove it by running the suite in a simulated release commit (version bumped to the next calendar version and the changelog prepared as the Daily Release does) as well as on main. Keep every other assertion, including the byte-identical published sections.\n\nIntroduced by #192 (restore of the published changelog, #191)."

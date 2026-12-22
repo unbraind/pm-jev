@@ -1,15 +1,16 @@
 id: pm-jev-github-21e139da0658-191
 title: Restore published changelog sections before releasing 2026.12.16
-description: "GH issue #191: https://github.com/unbraind/pm-jev/issues/191 · author @unbraind · created 2026-12-16T04:12:26Z · updated 2026-12-16T04:17:19Z"
+description: "GH issue #191: https://github.com/unbraind/pm-jev/issues/191 · author @unbraind · state reason completed · created 2026-12-16T04:12:26Z · updated 2026-12-16T06:56:00Z"
 type: Issue
 status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-jev#191","github_author:unbraind"
 created_at: "2026-12-16T04:12:26Z"
-updated_at: "2026-12-16T08:25:29.371Z"
-closed_at: "2026-12-16T08:25:29.294Z"
-completed_at: "2026-12-16T08:25:29.294Z"
+updated_at: "2026-12-22T17:46:41.646Z"
+closed_at: "2026-12-16T06:56:00Z"
+completed_at: "2026-12-16T06:56:00Z"
 author: pm-github
+release: v2026.12.16
 resolution: Implemented and merged in #192 (3110ebd).
 expected_result: The change described by this item is on main.
 actual_result: "Merged in #192 as 3110ebd; checks successful at head 2b837d7: CodeQL, codeql, test (22), test (26)."
@@ -91,15 +92,15 @@ tests[3]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
 docs[2]{path,scope}:
   CHANGELOG.md,project
   README.md,project
-close_reason: "Delivered by #192 \"Restore published pm-jev changelog sections\" (merged as 3110ebd). Checks successful at the PR head 2b837d7: CodeQL, codeql, test (22), test (26)."
-github_close_reason: ""
-github_closed_at: ""
+close_reason: "Closed on GitHub as completed on 2026-12-16T06:56:00Z; closing PR https://github.com/unbraind/pm-jev/pull/192 (\"Restore published pm-jev changelog sections\")"
+github_close_reason: "Closed on GitHub as completed on 2026-12-16T06:56:00Z; closing PR https://github.com/unbraind/pm-jev/pull/192 (\"Restore published pm-jev changelog sections\")"
+github_closed_at: "2026-12-16T06:56:00Z"
 github_created_at: "2026-12-16T04:12:26Z"
 github_link_only: false
 github_number: 191
-github_release: ""
-github_state: open
-github_state_reason: unspecified
-github_updated_at: "2026-12-16T04:17:19Z"
+github_release: v2026.12.16
+github_state: closed
+github_state_reason: completed
+github_updated_at: "2026-12-16T06:56:00Z"
 github_url: "https://github.com/unbraind/pm-jev/issues/191"
-body: "Release candidate #189 (`Release pm-jev v2026.12.16`, head 2d4437b) would have published a changelog that differs from the integrity-verified npm `pm-jev@2026.12.14` artifact in 10 published sections: 2026.11.29, 2026.11.26, 2026.11.25, 2026.11.19, 2026.11.16, 2026.11.7, 2026.11.6, 2026.11.4, 2026.10.29 and 2026.10.28. The candidate changed only its new 2026.12.16 section, so the drift is already on main and a fresh preparation would carry it forward. Its heading also read `2026-12-15` after midnight UTC (see unbraind/pm-ops#509). The candidate has been retired so nothing publishes until this is fixed.\n\nExpected: every published section matches the same section in the 2026.12.14 artifact (or its own release tag), except explicit, tag-proven corrections documented in the PR. Same approach as the merged pm-lint#161 and pm-http#102 fixes. After the fix merges, the orchestrator prepares v2026.12.16 from main. Related: #188 (toolchain lift refusal)."
+body: "Release candidate #189 (`Release pm-jev v2026.12.16`, head 2d4437b) would have published a changelog that differs from the integrity-verified npm `pm-jev@2026.12.14` artifact in 10 published sections: 2026.11.29, 2026.11.26, 2026.11.25, 2026.11.19, 2026.11.16, 2026.11.7, 2026.11.6, 2026.11.4, 2026.10.29 and 2026.10.28. The candidate changed only its new 2026.12.16 section, so the drift is already on main and a fresh preparation would carry it forward. Its heading also read `2026-12-15` after midnight UTC (see unbraind/pm-ops#509). The candidate has been retired so nothing publishes until this is fixed.\n\nExpected: every published section matches the same section in the 2026.12.14 artifact (or its own release tag), except explicit, tag-proven corrections documented in the PR. Same approach as the merged pm-lint#161 and pm-http#102 fixes. After the fix merges, the orchestrator prepares v2026.12.16 from main. Related: #188 (toolchain lift refusal).\n\n---\n\n### GitHub comments (3)\n\n> **@coderabbitai[bot]** (2026-12-16T04:12:44Z)\n>\n> <!-- coderabbit-ai-generated:v1 -->\n> \n> <!-- This is an auto-generated issue plan by CodeRabbit -->\n> <details>\n> <summary>🔗 Related PRs</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> unbraind/pm-jev#137 - Adopt pm-cli 2026.11.24: keep close guards preview-safe and bound to the requesting author [merged]\n> </dd>\n> </dl>\n> </details>\n> \n> ---\n> <details>\n> <summary>📝 Issue Planner</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> <sub>Check the box below or use the `@coderabbitai plan` command to generate an implementation plan and prompts that you can use with your favorite coding assistant.</sub>\n> \n> - [ ] <!-- {\"checkboxId\":\"8d4f2b9c-3e1a-4f7c-a9b2-d5e8f1c4a7b9\"} --> Create Plan\n> </dd>\n> </dl>\n> </details>\n> \n> \n> ---\n> <details>\n> <summary> 🧪 Issue enrichment is currently in open beta.</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> \n> You can configure auto-planning by selecting labels in the issue_enrichment configuration.\n> \n> To disable automatic issue enrichment, add the following to your `.coderabbit.yaml`:\n> ```yaml\n> issue_enrichment:\n>   auto_enrich:\n>     enabled: false\n> ```\n> </dd>\n> </dl>\n> </details>\n> \n> 💬 Have feedback or questions? Drop into our [discord](https://discord.gg/coderabbit)!\n\n> **@unbraind** (2026-12-16T04:17:19Z)\n>\n> Correction to the expected result above: the baseline is the npm `pm-jev@2026.12.14` artifact only. Matching a section's own release tag does NOT count here.\n> \n> All 10 sections on main now equal their own tags because #187 (the Dependabot toolchain bump to pm-changelog 2026.12.12, merged 2026-12-15 22:46Z, CHANGELOG.md +12 −81) regenerated them from tags. That is the pmc#472 behavior that the fleet's toolchain lift holds back. The regeneration dropped 40 published bullets that appear nowhere else in the file: 2026.10.28 (25), 2026.11.16 (6), 2026.11.4 (4), 2026.11.6 (2), 2026.11.19 (1, Bump eslint #124), 2026.10.29 (1). It also reverted 5 published heading days, for example `## 2026.11.29 - 2026-12-01` back to `- 2026-11-29`.\n> \n> Fix: restore every published section to its exact 2026.12.14 artifact text, with headings and bullets byte-identical, and pin it so the pm-changelog 2026.12.12 toolchain cannot re-drop it on the next regeneration. Same mechanism as pm-lint#161 and pm-http#102.\n\n> **@unbraind** (2026-12-16T04:27:53Z)\n>\n> Second correction (supersedes the heading part of the first correction): restore only the 45 published bullets that the pm-changelog 2026.12.12 regeneration (#187) dropped. Every bullet that appears in a published section of the npm `pm-jev@2026.12.14` artifact must be back in that same section, in the artifact's order and text. Keep the current main headings: their day changes (for example `## 2026.11.29 - 2026-11-29`) match each version's own release tag. That is the same deliberate heading correction the fleet shipped today in pm-ado, pm-brief, pm-case, pm-context, pm-http, pm-jira, pm-slack, pm-slack-standup and pm-web. So the acceptance rule per published section is: heading equals the section's own release tag, and the bullets equal the 2026.12.14 artifact's bullets."
