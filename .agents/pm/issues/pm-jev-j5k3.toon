@@ -4,8 +4,24 @@ description: Three pm-jev sections require the artifact body and their own relea
 type: Issue
 status: open
 priority: 2
-tags[2]: "gh:unbraind/pm-changelog#536",upstream-candidate
+tags[3]: "gh:unbraind/pm-changelog#536","gh:unbraind/pm-jev#210",upstream-candidate
 created_at: "2026-12-16T04:52:52.766Z"
-updated_at: "2026-12-16T04:52:52.766Z"
+updated_at: "2026-12-22T15:01:51.083Z"
 author: codex-agent
+comments[6]{created_at,author,text}:
+  "2026-12-22T14:02:36.802Z",codex-sol,"Reusing this item for the split-source summary failure in toolchain PR #210. Merged main and locked pm CLI 2026.12.20, pm-changelog 2026.12.21 and pm-ops 2026.12.21. Compare the package launcher and native renderer against verified, unavailable and caller-supplied sources before changing the compatibility layer."
+  "2026-12-22T14:03:46.856Z",codex-sol,The locked test reproduced the refusal at its README.md case. The verified CHANGELOG.md case still chose the original release heading. A deliberately unusable source for an explicit published override now emits INVALID_PUBLISHED_SECTION_OVERRIDE. Update that assertion to require the typed refusal and empty stdout while retaining the verified heading and caller-supplied date assertions.
+  "2026-12-22T14:04:13.172Z",codex-sol,"Published tarballs isolate the release: pm-changelog 2026.12.17 returned tracker-window 2026-12-01 for the README history path, while 2026.12.18 returned exit 1 and INVALID_PUBLISHED_SECTION_OVERRIDE using identical inputs and the same host. The 2026.12.18 summarized JSON path first applied the published override plan used by Markdown."
+  "2026-12-22T14:10:05.374Z",codex-sol,"The focused rerun also reached the stdin case: with all release tags and a configured published override, the summary uses the verified v2026.11.26 heading even though stdin supplies item data. The tracker-only test in the same file still requires the explicit date for both Markdown and JSON without a publication history."
+  "2026-12-22T14:13:03.854Z",codex-sol,"Focused verification passed both JSON summary and tracker-only date tests on the final expectations. The original fails on the same pins, and the partial correction with only the refusal expectation fixed fails on the stdin heading. Published tarballs confirm both changes first appear in pm-changelog 2026.12.18. Build, test typecheck, typecheck, lint, docstring (1157 declarations) and duplication (0%) passed. Keep the existing override cleanup on this item because removing the advisory entries is outside this update."
+  "2026-12-22T15:01:51.083Z",claude-orchestrator,"CI on c58197c passed every test and reported 99.97% branches: the fallback for an empty second projection in scripts/pm-changelog.ts is unreachable since pm-changelog 2026.12.18, because the summary itself now refuses an unusable source. Removed the fallback instead of testing dead code."
+files[3]{path,scope}:
+  package-lock.json,project
+  package.json,project
+  test/published-changelog.test.ts,project
+tests[2]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  node --test --test-concurrency=2 test/published-changelog.test.ts,project,codex-sol,"2026-12-22T14:03:58.300Z",local_mutation,fix/toolchain-1222
+  node --test --test-concurrency=2 --test-name-pattern='JSON summaries require a verified source before replacing tracker-window dates|explicit dates stay consistent across tracker-only Markdown and JSON' test/published-changelog.test.ts,project,codex-sol,"2026-12-22T14:10:09.521Z",local_mutation,fix/toolchain-1222
+docs[1]{path,scope}:
+  README.md,project
 body: ""

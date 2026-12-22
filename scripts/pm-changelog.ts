@@ -55,7 +55,7 @@ function correctProjection(output: string, args: string[]): string {
       /** Request the verified archive receipts alongside the selected release rows. */
       arg => arg !== "--summary"), "--changelog-json"], true).stdout
     : output;
-  const published = (JSON.parse(document || output) as Projection).published_section_overrides ?? [];
+  const published = (JSON.parse(document) as Projection).published_section_overrides ?? [];
   const headings = new Map<string, string>();
   for (const { version, tag, headingTag, markdown } of published) {
     if ((headingTag ?? tag) === `v${version}`) {
