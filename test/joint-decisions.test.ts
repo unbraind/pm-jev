@@ -119,9 +119,10 @@ test("one strict boundary refuses malformed maps, holes, extreme domains, unknow
   const extraAnswer = { ...raw.result, answers: { ...raw.result.answers, extra: { type: "noul", noul: 1 } } };
   refuses(() => parseJointInput({ ...raw, result: extraAnswer }));
   const scoreQuestions = parseQuestionsDocument({ score: { type: "score", criteria: ["a", "b"] }, noul: { type: "noul", criteria: { true: "safe", false: "unsafe" } } });
-  for (const value of [-1, 2, "1", null]) refuses(() => parseJointInput({ ...raw, questions: scoreQuestions, result: answers(scoreQuestions), constraints: [{ id: "bad", kind: "requires", if: { question: "score", value }, then: { question: "noul", value: true, threshold: 0.5 } }] }));
-  for (const value of [null, "true", 1]) refuses(() => parseJointInput({ ...raw, questions: scoreQuestions, result: answers(scoreQuestions), constraints: [{ id: "bad", kind: "requires", if: { question: "score", value: 1 }, then: { question: "noul", value, threshold: 0.5 } }] }));
-  for (const threshold of [-1, 2, "1", undefined]) refuses(() => parseJointInput({ ...raw, questions: scoreQuestions, result: answers(scoreQuestions), constraints: [{ id: "bad", kind: "requires", if: { question: "score", value: 1 }, then: { question: "noul", value: true, threshold } }] }));
+  const refusesRule = (score: unknown, noul: unknown, threshold: unknown) => refuses(() => parseJointInput({ ...raw, questions: scoreQuestions, result: answers(scoreQuestions), constraints: [{ id: "bad", kind: "requires", if: { question: "score", value: score }, then: { question: "noul", value: noul, threshold } }] }));
+  for (const score of [-1, 2, "1", null]) refusesRule(score, true, 0.5);
+  for (const noul of [null, "true", 1]) refusesRule(1, noul, 0.5);
+  for (const threshold of [-1, 2, "1", undefined]) refusesRule(1, true, threshold);
 });
 
 test("host graph validates the entire selected batch on one real non-git tracker with zero mutations", async () => {

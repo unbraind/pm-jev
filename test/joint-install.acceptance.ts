@@ -84,13 +84,14 @@ test("one archive validates through npm global, Bun global, project-local, npx a
         assert.deepEqual(surviving.map(row => row.id), [expectedQueue.queue[1].id]);
       }
       const file = join(scratch, "batch.json");
+      const validateBatch = () => execute(mode.bin, [...mode.args, "--json", "jev", "validate", "--batch", file], { cwd: mode.cwd, env: runtimeEnv, timeout: 120000 });
       writeFileSync(file, readFileSync(join(root, "examples/joint-decisions.json")));
-      const refused = await execute(mode.bin, [...mode.args, "--json", "jev", "validate", "--batch", file], { cwd: mode.cwd, env: runtimeEnv, timeout: 120000 }).then(() => { throw new Error("incompatible archive example passed"); }, error => error as { code: number; stdout: string });
+      const refused = await validateBatch().then(() => { throw new Error("incompatible archive example passed"); }, error => error as { code: number; stdout: string });
       assert.equal(refused.code, 1); const report = JSON.parse(refused.stdout) as { ok: boolean; mutations: number; violations: { witness: unknown[] }[] };
       assert.equal(report.ok, false); assert.equal(report.mutations, 0); assert.equal(report.violations[0].witness.length, 2);
       const good = JSON.parse(readFileSync(file, "utf8")) as { result: { answers: { is_feature: { choice: string } } } };
       good.result.answers.is_feature.choice = "no"; writeFileSync(file, JSON.stringify(good));
-      assert.equal(JSON.parse((await execute(mode.bin, [...mode.args, "--json", "jev", "validate", "--batch", file], { cwd: mode.cwd, env: runtimeEnv, timeout: 120000 })).stdout).ok, true);
+      assert.equal(JSON.parse((await validateBatch()).stdout).ok, true);
       const ids: string[] = [];
       for (const title of ["First native target", "Second native target"]) {
         const created = await execute(mode.bin, [...mode.args, "--json", "create", "Task", title, "--parent", "none", "--blocked-by", "none", "--goal", "none", "--objective", "none"], { cwd: mode.cwd, env: runtimeEnv, timeout: 120000 });
@@ -99,7 +100,7 @@ test("one archive validates through npm global, Bun global, project-local, npx a
       const graph = JSON.parse(readFileSync(join(root, "examples/joint-decisions.json"), "utf8")) as { constraints: unknown[] };
       graph.constraints = ids.map((source, i) => ({ id: `edge${i}`, kind: "relationship", when: { question: "is_bug", value: "yes" }, source, target: ids[1 - i], relationship: "blocks" }));
       writeFileSync(file, JSON.stringify(graph));
-      const native = await execute(mode.bin, [...mode.args, "--json", "jev", "validate", "--batch", file], { cwd: mode.cwd, env: runtimeEnv, timeout: 120000 }).then(() => { throw new Error("native cycle passed"); }, error => error as { code: number; stdout: string });
+      const native = await validateBatch().then(() => { throw new Error("native cycle passed"); }, error => error as { code: number; stdout: string });
       assert.equal(native.code, 1); assert.equal(JSON.parse(native.stdout).violations[0].code, "relationship_ordering");
       installRegistryFixture(runtimeEnv.PM_PATH);
       await execute(mode.bin, [...mode.args, "update", ids[0], "--dep", `id=${ids[1]},kind=fixture_precedes`, "--parent", "none", "--blocked-by", "none", "--goal", "none", "--objective", "none"], { cwd: mode.cwd, env: runtimeEnv, timeout: 120000 });
