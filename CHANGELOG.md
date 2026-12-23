@@ -2,9 +2,13 @@
 
 ## Unreleased
 
+### Fixed
+
+- Authenticate CI release lookups and continue merged releases from their tag ([pm-jev-ci-token-continuation](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-ci-token-continuation.toon))
+
 ### Dependencies
 
-- Bump the dependencies group across 1 directory with 3 updates
+- Bump the dependencies group across 1 directory with 3 updates ([#211](https://github.com/unbraind/pm-jev/pull/211))
 
 ## 2026.12.23 - 2026-12-23
 
