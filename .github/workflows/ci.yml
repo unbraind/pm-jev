@@ -105,6 +105,8 @@ jobs:
 
       - name: Documentation, tracker and public identity gates
         if: steps.changes.outputs.code != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           npm run changelog:check
           npm run verify:public-provenance
@@ -116,10 +118,14 @@ jobs:
 
       - name: Engines floor build and tests
         if: steps.changes.outputs.code == 'true' && matrix.node-version == 22
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: env HOME="$(mktemp -d)" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 npm test
 
       - name: Quick npm release gate
         if: steps.changes.outputs.code == 'true' && matrix.node-version == 26
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: env HOME="$(mktemp -d)" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 npm run release:check
 
       - name: Bun package graph and bunx smoke

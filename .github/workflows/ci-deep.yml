@@ -88,10 +88,14 @@ jobs:
           echo "Committed dist/ matches a fresh build."
 
       - name: Full npm release gate
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: env HOME="$(mktemp -d)" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 npm run release:check
 
       - name: Verify Bun can install the package graph
         run: bun install --no-save
 
       - name: Full Bun release gate
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: env HOME="$(mktemp -d)" GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 bun run release:check
