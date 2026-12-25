@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026.12.25 - 2026-12-25
+
+### Dependencies
+
+- Bump @huggingface/tokenizers ([#218](https://github.com/unbraind/pm-jev/pull/218))
+- Bump pm-changelog ([#217](https://github.com/unbraind/pm-jev/pull/217))
+
 ## 2026.12.24 - 2026-12-24
 
 ### Fixed
