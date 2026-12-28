@@ -10,8 +10,8 @@ export function redactedSourceLine(text) {
         .replace(/\b(?:Bearer|Basic)\s+\S+/gi, "[redacted-authorization]")
         .replace(/\b(?:github_pat_|gh[pousr]_)[A-Za-z0-9_]+/g, "[redacted-token]")
         .replace(/\b(?:[A-Z_]*(?:TOKEN|PASSWORD|SECRET|API_KEY)|token|password|secret|api_key)\s*[=:]\s*\S+/gi, "[redacted-credential]")
-        // An address starts where its characters start. Otherwise every letter of a long word is tried as a start.
-        .replace(/(?<![A-Z0-9._%+-])[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[redacted-email]")
+        // Take every word as a whole, with or without the rest of an address. A pattern for addresses alone tries each letter of a long word.
+        .replace(/[A-Z0-9._%+-]+(@[A-Z0-9.-]+\.[A-Z]{2,})?/gi, (word, address) => address ? "[redacted-email]" : word)
         .replace(/(?:[A-Z]:\\|\/(?:home|Users|tmp|private|var|run|mnt|opt)\/)[^\s"']+/gi, "[redacted-path]")
         .replace(/[\x00-\x1f\x7f]/g, ""), 500);
 }
