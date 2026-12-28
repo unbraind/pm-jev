@@ -1434,13 +1434,13 @@ const ASK_FLAGS = [
         long: "--questions",
         value_name: "file",
         value_type: "string",
-        description: "JSON file with the typed question map to run (required)",
+        description: "JSON file with the typed question map to run; the command needs it",
     },
 ];
 /** Flags for the gate command. */
 const GATE_FLAGS = [
     FULL_FLAG,
-    { long: "--noul", value_name: "proposition", value_type: "string", description: "Yes/no proposition to gate on (required)" },
+    { long: "--noul", value_name: "proposition", value_type: "string", description: "Yes/no proposition to gate on; the command needs it" },
     { long: "--text", value_name: "text", value_type: "string", description: "Free text to evaluate the proposition over" },
     { long: "--item", value_name: "id", value_type: "string", description: "Item id whose projected state the proposition is evaluated over" },
     { long: "--expect", value_name: "true|false", value_type: "string", description: "Expected proposition outcome; exit 0 when holds matches (default true; use false for secrets/private data)" },
@@ -1523,7 +1523,7 @@ function registerCommands(api) {
             name: calibrate ? "jev calibrate" : "jev eval",
             description: calibrate ? "Fit local probabilities on public calibration repositories and validate on held-out repositories" : "Measure local typed decisions against committed public tracker labels",
             arguments: [{ name: "sources", variadic: true, required: false, description: "Additional tracker roots; verified public snapshots by default" }],
-            flags: [...EVALUATION_FLAGS, ...(calibrate ? [{ long: "--target-precision", value_name: "p", value_type: "string", description: "Required one-sided 95% precision lower bound (default 0.9)" }] : [])],
+            flags: [...EVALUATION_FLAGS, ...(calibrate ? [{ long: "--target-precision", value_name: "p", value_type: "string", description: "One-sided 95% lower bound that the precision must reach (default 0.9)" }] : [])],
             /** Keep full precision for reliability evidence in both host output formats. */
             run: (ctx) => runEvaluationCommand(ctx, calibrate),
         }));
