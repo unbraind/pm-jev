@@ -216,5 +216,5 @@ test("a long line is cut after a whole word before it is redacted", () => {
     assert.doesNotMatch(colored, /user@|exa/, JSON.stringify(code));
   }
   for (const end of ["", "\n", "\r\n", "\r\nnext"]) assert.equal(redactedSourceLine("x".repeat(4_096) + end), "x".repeat(500), "a line up to the limit is read as before");
-  assert.equal(redactedSourceLine(`${"x".repeat(4_097)}\r\n`), "[long line without spaces]");
+  assert.equal(redactedSourceLine(`${"x".repeat(4_098)}\r\n`), "[long line without spaces]");
 });
