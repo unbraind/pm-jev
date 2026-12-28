@@ -40,9 +40,9 @@ export interface ReceiptOptions {
 }
 /** Actionable refusal that never echoes a receipt path or provider failure. */
 export class ReceiptRefusal extends Error {
-  /** Stable recovery category. */
+  /** Which of three things went wrong: the options given, a receipt file that already exists, or storage that cannot be written. */
   readonly code: "invalid_receipt_options" | "receipt_exists" | "receipt_io";
-  /** Concrete next step. */
+  /** The step that repairs the situation, phrased without the receipt path so it can be shown as is. */
   readonly remedy: string;
   /** Existing durable accounting when reporting a prior invocation. */
   readonly receipt?: PartialReceipt;
