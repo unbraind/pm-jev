@@ -4,9 +4,9 @@ import { randomUUID } from "node:crypto";
 import { isPmCliExpectedError, readStringOption } from "@unbrained/pm-cli/sdk";
 /** Actionable refusal that never echoes a receipt path or provider failure. */
 export class ReceiptRefusal extends Error {
-    /** Stable recovery category. */
+    /** Which of three things went wrong: the options given, a receipt file that already exists, or storage that cannot be written. */
     code;
-    /** Concrete next step. */
+    /** The step that repairs the situation, phrased without the receipt path so it can be shown as is. */
     remedy;
     /** Existing durable accounting when reporting a prior invocation. */
     receipt;
