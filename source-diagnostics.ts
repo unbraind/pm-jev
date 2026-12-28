@@ -6,18 +6,18 @@ export const LOCAL_SOURCE_GUIDANCE = "For private local evaluation, pass --local
 
 /** Characters of a source line that are read. A diagnostic shows 500, and the patterns below need the square of the length at worst. */
 const SOURCE_LINE_LIMIT = 4096;
-/** Take the first line of a source text. A longer one ends after its last whole word, so that no half of a secret passes the patterns. */
+/** Take the first line of a source text without its colors. A longer one ends after its last whole word, so that no half of a secret passes the patterns. */
 function firstSourceLine(text: string): string {
-  const line = text.slice(0, SOURCE_LINE_LIMIT + 1).split(/\r?\n/, 1)[0];
-  if (line.length <= SOURCE_LINE_LIMIT) return line;
-  const end = line.search(/\s\S*$/);
-  return end < 0 ? "[long line without spaces]" : line.slice(0, end);
+  const line = text.slice(0, SOURCE_LINE_LIMIT + 1).split(/\r?\n/, 1)[0], plain = line.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "");
+  if (line.length <= SOURCE_LINE_LIMIT) return plain;
+  // A color code can have a space, so half of one goes first: it ends no word.
+  const words = plain.replace(/\x1b\[[0-?]*[ -/]*$/, "").replace(/\S*$/, "");
+  return words.trim() ? words : "[long line without spaces]";
 }
 
 /** Remove credential material, endpoint details and local identities from one diagnostic line. */
 export function redactedSourceLine(text: string): string {
   return boundedText(firstSourceLine(text)
-    .replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "")
     .replace(/https?:\/\/\S+/gi, "[redacted-url]")
     .replace(/\b(?:Bearer|Basic)\s+\S+/gi, "[redacted-authorization]")
     .replace(/\b(?:github_pat_|gh[pousr]_)[A-Za-z0-9_]+/g, "[redacted-token]")
