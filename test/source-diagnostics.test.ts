@@ -200,12 +200,15 @@ for (const command of ["git", "gh"]) {
   });
 }
 
-test("a long line without an address is redacted in one pass", () => {
-  assert.equal(redactedSourceLine("mail first.last+tag@mail.example.test, not a@b or @example.test"), "mail [redacted-email], not a@b or @example.test");
+test("a long line is cut after a whole word before it is redacted", () => {
   assert.equal(redactedSourceLine("user@example.com.x@secret.org a@b@mail.test"), "[redacted-email][redacted-email] a@[redacted-email]", "no address hides behind another");
-  // Every letter was a new start for the earlier pattern: six seconds for this line.
+  // Every letter was a new start for the pattern of addresses: six seconds for 65,000 letters.
   const started = performance.now();
-  assert.equal(redactedSourceLine("a".repeat(65_000)).length, 500);
-  assert.equal(redactedSourceLine(`${"a.".repeat(100)}x@example.test ${"b".repeat(65_000)}`).startsWith("[redacted-email] b"), true);
+  assert.equal(redactedSourceLine("a".repeat(65_000)), "[long line without spaces]");
+  assert.equal(redactedSourceLine("word ".repeat(4_000_000)), "word ".repeat(100));
   assert.ok(performance.now() - started < 2_000);
+  // The limit falls into the token. Its first half has no mark that the patterns know, so the whole word goes.
+  const links = "https://example.test/a ".repeat(177), cut = redactedSourceLine(`${links}${" ".repeat(4_080 - links.length)}ghp_${"s".repeat(60)}`);
+  assert.doesNotMatch(cut, /ghp_|sss/);
+  assert.equal(redactedSourceLine("x".repeat(4_096)).length, 500, "a line up to the limit is read as before");
 });

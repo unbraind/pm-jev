@@ -4,16 +4,25 @@ import { boundedText } from "./bounded-text.ts";
 /** Explicit recovery path for private trackers; never an automatic public-source fallback. */
 export const LOCAL_SOURCE_GUIDANCE = "For private local evaluation, pass --local-unverified --from <tracker>.";
 
+/** Characters of a source line that are read. A diagnostic shows 500, and the patterns below need the square of the length at worst. */
+const SOURCE_LINE_LIMIT = 4096;
+/** Take the first line of a source text. A longer one ends after its last whole word, so that no half of a secret passes the patterns. */
+function firstSourceLine(text: string): string {
+  const line = text.slice(0, SOURCE_LINE_LIMIT + 1).split(/\r?\n/, 1)[0];
+  if (line.length <= SOURCE_LINE_LIMIT) return line;
+  const end = line.search(/\s\S*$/);
+  return end < 0 ? "[long line without spaces]" : line.slice(0, end);
+}
+
 /** Remove credential material, endpoint details and local identities from one diagnostic line. */
 export function redactedSourceLine(text: string): string {
-  return boundedText(text.split(/\r?\n/, 1)[0]
+  return boundedText(firstSourceLine(text)
     .replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "")
     .replace(/https?:\/\/\S+/gi, "[redacted-url]")
     .replace(/\b(?:Bearer|Basic)\s+\S+/gi, "[redacted-authorization]")
     .replace(/\b(?:github_pat_|gh[pousr]_)[A-Za-z0-9_]+/g, "[redacted-token]")
     .replace(/\b(?:[A-Z_]*(?:TOKEN|PASSWORD|SECRET|API_KEY)|token|password|secret|api_key)\s*[=:]\s*\S+/gi, "[redacted-credential]")
-    // Take every word as a whole, with or without the rest of an address. A pattern for addresses alone tries each letter of a long word.
-    .replace(/[A-Z0-9._%+-]+(@[A-Z0-9.-]+\.[A-Z]{2,})?/gi, (word: string, address?: string) => address ? "[redacted-email]" : word)
+    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[redacted-email]")
     .replace(/(?:[A-Z]:\\|\/(?:home|Users|tmp|private|var|run|mnt|opt)\/)[^\s"']+/gi, "[redacted-path]")
     .replace(/[\x00-\x1f\x7f]/g, ""), 500);
 }
