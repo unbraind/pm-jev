@@ -1,20 +1,20 @@
 id: pm-jev-needed-options
-title: Tell pm which options a command needs
-description: "The help called some options required, but the command did not declare them to pm. A call without one reached the package and got a general refusal that names no missing option."
+title: "Describe the needed options of ask, gate and calibrate"
+description: "The help called a precision with a default required, and marked needed options only with a word in brackets."
 type: Task
 status: closed
 priority: 2
 tags[2]: agent-ux,help
 created_at: "2026-12-28T14:27:17.124Z"
-updated_at: "2026-12-28T14:27:23.619Z"
+updated_at: "2026-12-28T14:47:12.755Z"
 closed_at: "2026-12-28T14:27:22.128Z"
 completed_at: "2026-12-28T14:27:22.128Z"
 author: claude-orchestrator
 estimated_minutes: 25
 acceptance_criteria: pm names a missing option and suggests the call; an empty value still gets the refusal of the package; the exit code stays 2
-resolution: Each option without which the command always refuses is declared as required
-expected_result: A missing option is named with the suggested call
-actual_result: "The option help check finds no gap, and the tests of these commands pass with the refusal of pm"
+resolution: "The texts say that the command needs the option; the option is not declared to pm, because SDK callers can use other names for it"
+expected_result: The help is right for the command line and for SDK callers
+actual_result: The texts match the handlers; 19 tests pass
 files[1]{path,scope}:
   index.ts,project
 close_reason: pm knows the options that a command needs

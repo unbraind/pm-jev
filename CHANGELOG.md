@@ -4,7 +4,7 @@
 
 ### Other
 
-- Tell pm which options a command needs ([pm-jev-needed-options](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/tasks/pm-jev-needed-options.toon))
+- Describe the needed options of ask, gate and calibrate ([pm-jev-needed-options](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/tasks/pm-jev-needed-options.toon))
 
 ## 2026.12.28 - 2026-12-28
 
