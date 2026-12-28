@@ -199,3 +199,12 @@ for (const command of ["git", "gh"]) {
     });
   });
 }
+
+test("a long line without an address is redacted in one pass", () => {
+  assert.equal(redactedSourceLine("mail first.last+tag@mail.example.test, not a@b or @example.test"), "mail [redacted-email], not a@b or @example.test");
+  // Every letter was a new start for the earlier pattern: six seconds for this line.
+  const started = performance.now();
+  assert.equal(redactedSourceLine("a".repeat(65_000)).length, 500);
+  assert.equal(redactedSourceLine(`${"a.".repeat(100)}x@example.test ${"b".repeat(65_000)}`).startsWith("[redacted-email] b"), true);
+  assert.ok(performance.now() - started < 2_000);
+});
