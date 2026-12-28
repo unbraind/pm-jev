@@ -6,7 +6,8 @@ export const LOCAL_SOURCE_GUIDANCE = "For private local evaluation, pass --local
 const SOURCE_LINE_LIMIT = 4096;
 /** Take the first line of a source text without its colors. A longer one ends after its last whole word, so that no half of a secret passes the patterns. */
 function firstSourceLine(text) {
-    const line = text.slice(0, SOURCE_LINE_LIMIT + 1).split(/\r?\n/, 1)[0], plain = line.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "");
+    // Two characters more show a line break behind a line of exactly the limit.
+    const line = text.slice(0, SOURCE_LINE_LIMIT + 2).split(/\r?\n/, 1)[0], plain = line.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "");
     if (line.length <= SOURCE_LINE_LIMIT)
         return plain;
     // A color code can have a space, so half of one goes first: it ends no word.
