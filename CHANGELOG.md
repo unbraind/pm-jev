@@ -2,9 +2,19 @@
 
 ## Unreleased
 
+### Fixed
+
+- A long line holds up the redaction of a source error ([pm-jev-linear-email](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-linear-email.toon))
+
 ### Other
 
 - Describe the needed options of ask, gate and calibrate ([pm-jev-needed-options](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/tasks/pm-jev-needed-options.toon))
+
+### Dependencies
+
+- Bump unbraind/pm-ops/.github/workflows/daily-release.yml ([#224](https://github.com/unbraind/pm-jev/pull/224))
+- Bump the pm-toolchain group with 3 updates ([#225](https://github.com/unbraind/pm-jev/pull/225))
+- Bump the pm-github-workflows group with 2 updates ([#223](https://github.com/unbraind/pm-jev/pull/223))
 
 ## 2026.12.28 - 2026-12-28
 

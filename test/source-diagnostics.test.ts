@@ -199,3 +199,22 @@ for (const command of ["git", "gh"]) {
     });
   });
 }
+
+test("a long line is cut after a whole word before it is redacted", () => {
+  assert.equal(redactedSourceLine("user@example.com.x@secret.org a@b@mail.test"), "[redacted-email][redacted-email] a@[redacted-email]", "no address hides behind another");
+  // Every letter was a new start for the pattern of addresses: six seconds for 65,000 letters.
+  const started = performance.now();
+  for (const start of ["", " ", "\t "]) assert.equal(redactedSourceLine(start + "a".repeat(65_000)), "[long line without spaces]");
+  assert.equal(redactedSourceLine("word ".repeat(4_000_000)), "word ".repeat(100));
+  assert.ok(performance.now() - started < 2_000);
+  // The limit falls into the token. Its first half has no mark that the patterns know, so the whole word goes.
+  const links = "https://example.test/a ".repeat(177), cut = redactedSourceLine(`${links}${" ".repeat(4_080 - links.length)}ghp_${"s".repeat(60)}`);
+  assert.doesNotMatch(cut, /ghp_|sss/);
+  // The last space is inside a color code in the middle of an address.
+  for (const code of ["\x1b[0 q", "\x1b[0 "]) {
+    const colored = redactedSourceLine(`${links}${" ".repeat(4_097 - links.length - 8 - code.length)}user@exa${code}mple.test and more`);
+    assert.doesNotMatch(colored, /user@|exa/, JSON.stringify(code));
+  }
+  for (const end of ["", "\n", "\r\n", "\r\nnext"]) assert.equal(redactedSourceLine("x".repeat(4_096) + end), "x".repeat(500), "a line up to the limit is read as before");
+  assert.equal(redactedSourceLine(`${"x".repeat(4_098)}\r\n`), "[long line without spaces]");
+});
