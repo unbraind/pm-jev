@@ -1434,14 +1434,13 @@ const ASK_FLAGS = [
         long: "--questions",
         value_name: "file",
         value_type: "string",
-        required: true,
-        description: "JSON file with the typed question map to run",
+        description: "JSON file with the typed question map to run; the command needs it",
     },
 ];
 /** Flags for the gate command. */
 const GATE_FLAGS = [
     FULL_FLAG,
-    { long: "--noul", value_name: "proposition", value_type: "string", required: true, description: "Yes/no proposition to gate on" },
+    { long: "--noul", value_name: "proposition", value_type: "string", description: "Yes/no proposition to gate on; the command needs it" },
     { long: "--text", value_name: "text", value_type: "string", description: "Free text to evaluate the proposition over" },
     { long: "--item", value_name: "id", value_type: "string", description: "Item id whose projected state the proposition is evaluated over" },
     { long: "--expect", value_name: "true|false", value_type: "string", description: "Expected proposition outcome; exit 0 when holds matches (default true; use false for secrets/private data)" },
