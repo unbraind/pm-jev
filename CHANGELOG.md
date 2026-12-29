@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The daily issue sync fails with the pinned pm-github ([pm-jev-sync-pin-2026-12-29](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-sync-pin-2026-12-29.toon))
+
 ## 2026.12.29 - 2026-12-29
 
 ### Fixed
