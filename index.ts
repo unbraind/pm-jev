@@ -758,24 +758,27 @@ function triageTypeQuestionHash(questions: Questions): string {
   })).digest("hex");
 }
 
-/**
- * Resolve a validated label distribution in code: ambiguity abstains, weak changes
- * retain the current type. So does a current type that is not among the choices:
- * another package defines it, and the question says nothing about its meaning.
- */
+/** Resolve a validated label distribution in code: ambiguity abstains, weak changes retain the current type. */
 export function resolveTriageType(answer: ChoiceResponse, current: string, definitions: Record<string, string>, marginThreshold: ThresholdInput = TYPE_MARGIN_THRESHOLD, changeProbability = TYPE_CHANGE_PROBABILITY): TriageProposals["type"] {
   const ranked = Object.entries(answer.probabilities).sort(/** Preserve registry order for tied labels. */ ([, a], [, b]) => b - a);
   const [selected, top] = ranked[0];
   const exactMargin = marginValue(answer.probabilities);
   const margin = displayExact(exactMargin);
   const abstained = !acceptsThreshold(exactMargin, marginThreshold);
-  const foreign = !Object.hasOwn(answer.probabilities, current);
-  const kept = !abstained && (foreign || selected === KEEP_CURRENT_TYPE || compareExact(top, changeProbability) < 0);
+  const kept = !abstained && (selected === KEEP_CURRENT_TYPE || compareExact(top, changeProbability) < 0);
   const label = kept ? KEEP_CURRENT_TYPE : selected;
   return { kind: "choice", value: abstained ? null : kept ? current : selected,
     selected_label: label, probability: answer.probabilities[kept ? current : selected] ?? 0, probabilities: answer.probabilities, confidence: answer.confidence,
-    definitions, abstained, kept_current: kept, reason: abstained ? "top_two_margin_below_threshold" : !kept ? null : foreign ? "current_type_of_another_package" : "keep_current_under_weak_evidence",
+    definitions, abstained, kept_current: kept, reason: abstained ? "top_two_margin_below_threshold" : kept ? "keep_current_under_weak_evidence" : null,
     margin, margin_threshold: typeof marginThreshold === "number" && Number.isFinite(marginThreshold) || typeof marginThreshold === "string" ? marginThreshold : thresholdState(marginThreshold) };
+}
+
+/**
+ * Keep a type that is not among the choices, whatever the model answers: another
+ * package defines it, and the question says nothing about its meaning.
+ */
+function keepForeignType(proposal: TriageProposals["type"], current: string): TriageProposals["type"] {
+  return { ...proposal, value: current, probability: proposal.probabilities[KEEP_CURRENT_TYPE] ?? 0, abstained: false, kept_current: true, reason: "current_type_of_another_package" };
 }
 
 /**
@@ -912,8 +915,10 @@ async function decideTriage(boundary: DecisionWorkspace, item: TriageSource, que
   const priorityFit = calibratedAnswer(boundary.calibration, "priority", boundQuestions.priority, rawPriority.probabilities, threshold, boundary.explicitConfidence ? threshold : 0);
   const typeAnswer = { ...rawType, probabilities: typeFit.probabilities };
   const scoreAnswer = { ...rawPriority, probabilities: priorityFit.probabilities };
+  const choices = (boundQuestions.type as { criteria: Record<string, string> }).criteria;
+  const typeProposal = resolveTriageType(typeAnswer, item.type, choices, TYPE_MARGIN_THRESHOLD, typeFit.calibration === null ? TYPE_CHANGE_PROBABILITY : 0);
   const proposals: TriageProposals = {
-    type: resolveTriageType(typeAnswer, item.type, (boundQuestions.type as { criteria: Record<string, string> }).criteria, TYPE_MARGIN_THRESHOLD, typeFit.calibration === null ? TYPE_CHANGE_PROBABILITY : 0),
+    type: Object.hasOwn(choices, item.type) ? typeProposal : keepForeignType(typeProposal, item.type),
     priority: {
       kind: "score",
       level: winningLevel(scoreAnswer.probabilities, PRIORITY_RUBRIC.length),

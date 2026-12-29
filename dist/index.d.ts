@@ -282,11 +282,7 @@ export declare function buildDedupeRequest(title: string, body: string, candidat
 };
 /** Bind the non-mutating candidate to the current type without adding routing fields to evidence. */
 export declare function withCurrentType(questions: Questions, current: string): Questions;
-/**
- * Resolve a validated label distribution in code: ambiguity abstains, weak changes
- * retain the current type. So does a current type that is not among the choices:
- * another package defines it, and the question says nothing about its meaning.
- */
+/** Resolve a validated label distribution in code: ambiguity abstains, weak changes retain the current type. */
 export declare function resolveTriageType(answer: ChoiceResponse, current: string, definitions: Record<string, string>, marginThreshold?: ThresholdInput, changeProbability?: number): TriageProposals["type"];
 /** One compact batch row, intentionally excluding source text and answer distributions. */
 export interface BacklogTriageRow {

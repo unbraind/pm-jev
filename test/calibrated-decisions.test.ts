@@ -3,14 +3,14 @@ import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
-import { createExtensionCommandSdk, readSettings } from "@unbrained/pm-cli/sdk";
+import { createExtensionCommandSdk, readSettings, runWithActiveExtensions } from "@unbrained/pm-cli/sdk";
 import { activeCalibration, calibrateObservations, evidenceHash, questionFingerprint } from "../decision-calibration.ts";
 import type { CalibrationReceipt, Observation, EvaluationTask } from "../decision-calibration.ts";
 import { buildClassificationQuestions, buildDedupeRequest, buildLinkQuestion, guardCreate, rankDedupeCandidates } from "../index.ts";
 import type { DedupeDecision, LinkDecision, TriageDecision } from "../index.ts";
 import type { Questions } from "@typesafe-ai/sdk";
 import { admissionMetadata } from "./admission-fixtures.ts";
-import { answers, scenario } from "./fixtures.ts";
+import { answers, garden, runInHost, scenario } from "./fixtures.ts";
 
 type Fixture = Parameters<Parameters<typeof scenario>[0]>[0];
 type Server = Parameters<Parameters<typeof scenario>[0]>[1];
@@ -106,6 +106,20 @@ test("unqualified calibration blocks triage type and priority even under an expl
     assert.ok(result.calibration);
     const stream = await backlog(fixture, "triage", { apply: true, minConfidence: "0" });
     assert.equal((stream.result as { result: { changed: number } }).result.changed, 0);
+  });
+});
+
+test("a calibrated triage keeps a type that another package defines, and names a label of its question", async () => {
+  await scenario(async (fixture, server) => {
+    const { plant } = await garden(fixture);
+    await install(fixture, "triage", buildClassificationQuestions(await readSettings(fixture.pmRoot)));
+    serve(server, { Issue: 1 });
+    await runWithActiveExtensions({ path: fixture.pmRoot }, async () => {
+      const { proposals: { type }, applied, calibration } = (await runInHost(fixture, "jev triage", { apply: true }, [plant])).result as TriageDecision;
+      assert.ok(calibration);
+      assert.deepEqual([type.value, type.probability, type.selected_label, type.reason], ["Plant", 0, "Issue", "current_type_of_another_package"]);
+      assert.ok(!applied.some((field) => field.startsWith("type=")));
+    });
   });
 });
 
