@@ -40,7 +40,8 @@ import { REPLAY_FLAGS, runReplayCommand } from "./replay-command.js";
 import { EXPLANATION_FLAGS, runExplanationCommand } from "./counterfactual-command.js";
 import { runPairDedupe, guardDedupeMutation } from "./dedupe.js";
 import { activeCalibration, calibratedAnswer, modelDigest, questionFingerprint, ranked } from "./decision-calibration.js";
-import { DEPENDENCY_KIND_VALUES, createPmCliExpectedError, isPmCliExpectedError, PmClient, readBooleanOption, readFileIfExists, readSettings, readStringOption, resolveItemTypeRegistry, resolvePmRoot, resolveWorkspaceRelationshipKindRegistry, resolveTypeName, scoreItemSimilarity, suppressHostOutput, writeStdout, } from "@unbrained/pm-cli/sdk";
+import { readCompleteItems } from "./package-types.js";
+import { DEPENDENCY_KIND_VALUES, createPmCliExpectedError, isPmCliExpectedError, PmClient, readBooleanOption, readFileIfExists, readSettings, readStringOption, getActiveExtensionRegistrations, resolveItemTypeRegistry, resolvePmRoot, resolveWorkspaceRelationshipKindRegistry, resolveTypeName, scoreItemSimilarity, suppressHostOutput, writeStdout, } from "@unbrained/pm-cli/sdk";
 import { RelationshipGraph } from "@unbrained/pm-cli/sdk/graph";
 import { defineCommand, defineExtension } from "@unbrained/pm-cli/sdk/authoring";
 /** Re-export the structural expected-error predicate for package consumers. */
@@ -512,7 +513,7 @@ export function withCurrentType(questions, current) {
     if (question.type !== "choice")
         throw new Error("Triage type question must be a choice");
     return { ...questions, type: { ...question, criteria: { ...question.criteria,
-                [KEEP_CURRENT_TYPE]: `Keep current type ${current}: ${String(question.criteria[current])}. Prefer this when evidence for changing type is weak.` } } };
+                [KEEP_CURRENT_TYPE]: `Keep current type ${current}: ${String(question.criteria[current] ?? "a type that another package defines")}. Prefer this when evidence for changing type is weak.` } } };
 }
 /** Hash ordered effective definitions and the keep-current template independently of applied routing. */
 function triageTypeQuestionHash(questions) {
@@ -522,18 +523,23 @@ function triageTypeQuestionHash(questions) {
         type_change_probability: TYPE_CHANGE_PROBABILITY,
     })).digest("hex");
 }
-/** Resolve a validated label distribution in code: ambiguity abstains, weak changes retain the current type. */
+/**
+ * Resolve a validated label distribution in code: ambiguity abstains, weak changes
+ * retain the current type. So does a current type that is not among the choices:
+ * another package defines it, and the question says nothing about its meaning.
+ */
 export function resolveTriageType(answer, current, definitions, marginThreshold = TYPE_MARGIN_THRESHOLD, changeProbability = TYPE_CHANGE_PROBABILITY) {
     const ranked = Object.entries(answer.probabilities).sort(/** Preserve registry order for tied labels. */ ([, a], [, b]) => b - a);
     const [selected, top] = ranked[0];
     const exactMargin = marginValue(answer.probabilities);
     const margin = displayExact(exactMargin);
     const abstained = !acceptsThreshold(exactMargin, marginThreshold);
-    const kept = !abstained && (selected === KEEP_CURRENT_TYPE || compareExact(top, changeProbability) < 0);
+    const foreign = !Object.hasOwn(answer.probabilities, current);
+    const kept = !abstained && (foreign || selected === KEEP_CURRENT_TYPE || compareExact(top, changeProbability) < 0);
     const label = kept ? KEEP_CURRENT_TYPE : selected;
     return { kind: "choice", value: abstained ? null : kept ? current : selected,
         selected_label: label, probability: answer.probabilities[kept ? current : selected] ?? 0, probabilities: answer.probabilities, confidence: answer.confidence,
-        definitions, abstained, kept_current: kept, reason: abstained ? "top_two_margin_below_threshold" : kept ? "keep_current_under_weak_evidence" : null,
+        definitions, abstained, kept_current: kept, reason: abstained ? "top_two_margin_below_threshold" : !kept ? null : foreign ? "current_type_of_another_package" : "keep_current_under_weak_evidence",
         margin, margin_threshold: typeof marginThreshold === "number" && Number.isFinite(marginThreshold) || typeof marginThreshold === "string" ? marginThreshold : thresholdState(marginThreshold) };
 }
 /**
@@ -597,7 +603,7 @@ async function runTriageCommand(ctx) {
     const classification = buildClassificationQuestions(settings);
     const apply = readBooleanOption(ctx.options, "apply") === true;
     const rawType = readStringOption(ctx.options, "type");
-    const type = resolveTypeName(rawType, resolveItemTypeRegistry(settings));
+    const type = resolveTypeName(rawType, resolveItemTypeRegistry(settings, getActiveExtensionRegistrations()));
     if (ctx.options.type !== undefined && type === undefined)
         throw createPmCliExpectedError("--type must name a configured item type.", { context: { code: "jev_triage_type" } });
     if (open)
@@ -941,8 +947,7 @@ export async function guardCreate(pmRoot, draft) {
     if (resolved.config.provider !== "ollama")
         throw createPmCliExpectedError("The pre-create guard requires the Ollama provider.");
     const config = requireCallableEndpoint(resolved);
-    const pm = new PmClient({ pmRoot: trackerRoot, noExtensions: true });
-    const { items } = await pm.listAllComplete();
+    const { items } = await readCompleteItems(trackerRoot);
     const rankedCandidates = rankDedupeCandidates(items, title, limit + 1);
     const candidates = rankedCandidates.slice(0, limit);
     const hasMore = rankedCandidates.length > limit;
