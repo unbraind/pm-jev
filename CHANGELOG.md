@@ -4,7 +4,14 @@
 
 ### Fixed
 
+- Registry recovery needs exact packed-artifact provenance verification ([pm-jev-5jw9](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-5jw9.toon)) (recorded late, declared release v2026.11.16)
+- Update the development coverage toolchain for glob cancellation advisory ([pm-jev-dev-glob-cancellation](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-dev-glob-cancellation.toon)) (recorded late, declared release v2026.12.13)
 - The daily issue sync fails with the pinned pm-github ([pm-jev-sync-pin-2026-12-29](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-sync-pin-2026-12-29.toon))
+
+### Other
+
+- Adopt the released reusable Daily Release caller ([pm-jev-release-caller-rollout](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/tasks/pm-jev-release-caller-rollout.toon)) (recorded late, declared release v2026.11.16)
+- Use the unbrained commit identity ([pm-jev-identity-unbrained](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/chores/pm-jev-identity-unbrained.toon)) (recorded late, declared release v2026.11.19)
 
 ## 2026.12.29 - 2026-12-29
 
