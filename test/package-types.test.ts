@@ -40,7 +40,7 @@ test("triage finds items by a package type and never proposes another type for t
       const { proposals, applied } = (await run({ apply: true }, [plant])).result as TriageDecision;
       const kept = ({ type }: TriageDecision["proposals"]) => [type.value, type.kept_current, type.abstained, type.reason, type.probability];
       assert.deepEqual(kept(proposals), ["Plant", true, false, "current_type_of_another_package", 0]);
-      assert.ok(Object.hasOwn(proposals.type.probabilities, proposals.type.selected_label), "the label is one of the choices");
+      assert.equal(proposals.type.selected_label, KEEP_CURRENT_TYPE);
       weights = { Task: 0.5, Issue: 0.5 };
       assert.deepEqual(kept(((await run({}, [plant])).result as TriageDecision).proposals), ["Plant", true, false, "current_type_of_another_package", 0], "a tie changes nothing about it");
       weights = { [KEEP_CURRENT_TYPE]: 0.75, Task: 0.25 };

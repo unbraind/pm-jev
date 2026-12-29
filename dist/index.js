@@ -539,10 +539,13 @@ export function resolveTriageType(answer, current, definitions, marginThreshold 
 }
 /**
  * Keep a type that is not among the choices, whatever the model answers: another
- * package defines it, and the question says nothing about its meaning.
+ * package defines it, and the question says nothing about its meaning. A
+ * calibrated question has no option to keep the type; its best label stays named.
  */
 function keepForeignType(proposal, current) {
-    return { ...proposal, value: current, probability: proposal.probabilities[KEEP_CURRENT_TYPE] ?? 0, abstained: false, kept_current: true, reason: "current_type_of_another_package" };
+    const kept = { ...proposal, value: current, abstained: false, kept_current: true, reason: "current_type_of_another_package" };
+    const probability = proposal.probabilities[KEEP_CURRENT_TYPE];
+    return probability === undefined ? { ...kept, probability: 0 } : { ...kept, probability, selected_label: KEEP_CURRENT_TYPE };
 }
 /**
  * Round a probability to two decimals for receipt comments.
