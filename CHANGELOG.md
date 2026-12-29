@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- The create guard and triage do not know item types of other packages ([pm-jev-package-types](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-package-types.toon))
 - A long line holds up the redaction of a source error ([pm-jev-linear-email](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-linear-email.toon))
 
 ### Other

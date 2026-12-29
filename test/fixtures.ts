@@ -1,12 +1,12 @@
 import { zstdDecompressSync } from "node:zlib";
 import { createHash, randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync, readFileSync, readdirSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path, { join } from "node:path";
 import { createServer } from "node:http";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { createExtensionCommandSdk, PmClient } from "@unbrained/pm-cli/sdk";
-import { createExtensionTestHarness } from "@unbrained/pm-cli/sdk/testing";
+import { createExtensionTestHarness, runRegisteredCommandForTest } from "@unbrained/pm-cli/sdk/testing";
 import extension from "../index.ts";
 import type { Questions } from "@typesafe-ai/sdk";
 import { EVALUATION_VERSION, evidenceHash } from "../decision-calibration.ts";
@@ -191,4 +191,25 @@ export function trackerSnapshot(root: string, paths: Pick<typeof path, "relative
     entries[relativePath] = createHash("sha256").update(readFileSync(path)).digest("hex");
   }
   return entries;
+}
+
+/** Install a package with the type Plant and a read hook that leaves a file for an item, and create one plant. */
+export async function garden({ cwd, pmRoot }: { cwd: string; pmRoot: string }) {
+  const directory = join(pmRoot, "extensions", "garden"), marker = join(cwd, "hook-ran");
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(join(directory, "manifest.json"), JSON.stringify({ name: "garden", version: "1.0.0", entry: "./index.mjs", capabilities: ["schema", "hooks"] }));
+  writeFileSync(join(directory, "index.mjs"), `import { writeFileSync } from "node:fs";
+export default { activate(api) { api.registerItemTypes([{ name: "Plant", folder: "plants" }]); api.hooks.onRead(({ path }) => { if (path.endsWith(".toon")) writeFileSync(${JSON.stringify(marker)}, ""); }); } };\n`);
+  const client = new PmClient({ pmRoot, cwd, author: "fixture" });
+  const { item } = await client.create({ title: "Quasar photometry", type: "Plant", description: "Needs water", priority: "2" });
+  await client.get(item.id);
+  rmSync(marker); // That read ran the hook, which proves that it works.
+  return { plant: item.id, marker };
+}
+
+/** Run a command as the running pm does, with a client that knows the installed packages. Call it inside their scope. */
+export function runInHost(fixture: Awaited<ReturnType<typeof project>>, command: string, options: Record<string, unknown>, args: string[] = []) {
+  const { pmRoot } = fixture;
+  const sdk = createExtensionCommandSdk(pmRoot, PmClient.forActiveExtensionHost({ pmRoot, author: "fixture" }), "fixture", command);
+  return runRegisteredCommandForTest(fixture.harness.activation.commands, { command, pmRoot, args, options, sdk, global: { quiet: true } });
 }

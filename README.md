@@ -897,7 +897,7 @@ attestation, plus Bun dependency installation. CodeQL and Dependabot workflows a
 `test:live` calls the real local tev1 model for triage, dedupe, mixed ask,
 positive gate and secret/clean safety gates using synthetic data. It requires
 Ollama and runs separately from CI. `test:install` exercises library imports
-with npm and Bun, activates the tarball directly with `pm install`, and runs
+with npm and Bun, activates the tarball directly with `pm package install`, and runs
 host triage through npx and bunx against a deterministic local HTTP fixture.
 See [the v0 validation receipt](docs/v0-validation.md) for measured evidence.
 
