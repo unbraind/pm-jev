@@ -6,18 +6,20 @@ status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-jev#100","github_author:unbraind"
 created_at: "2026-11-06T11:02:03Z"
-updated_at: "2026-11-18T11:57:54.013Z"
+updated_at: "2026-12-29T12:53:03.801Z"
 closed_at: "2026-11-06T23:06:47Z"
 completed_at: "2026-11-06T23:06:47Z"
 author: pm-github
 release: v2026.11.07
+dependencies[1]{id,kind,created_at,author,source_kind,author_source}:
+  pm-jev-replay-ambiguity,related,"2026-12-29T12:53:03.780Z",pm-github,"cli:update:dep",detected
 close_reason: "Closed on GitHub as completed on 2026-11-06T23:06:47Z; closing PR https://github.com/unbraind/pm-jev/pull/103 (\"Fix replay ambiguity and serialized choice admission\")"
 github_close_reason: "Closed on GitHub as completed on 2026-11-06T23:06:47Z; closing PR https://github.com/unbraind/pm-jev/pull/103 (\"Fix replay ambiguity and serialized choice admission\")"
 github_closed_at: "2026-11-06T23:06:47Z"
 github_created_at: "2026-11-06T11:02:03Z"
 github_link_only: false
 github_number: 100
-github_release: v2026.11.07
+github_release: ""
 github_state: closed
 github_state_reason: completed
 github_updated_at: "2026-11-06T23:06:47Z"

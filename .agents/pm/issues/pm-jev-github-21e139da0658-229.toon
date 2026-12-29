@@ -1,0 +1,21 @@
+id: pm-jev-github-21e139da0658-229
+title: Daily gated issue sync is failing
+description: "GH issue #229: https://github.com/unbraind/pm-jev/issues/229 · author @github-actions[bot] · created 2026-12-29T11:27:51Z · updated 2026-12-29T11:32:06Z"
+type: Issue
+status: open
+priority: 2
+tags[2]: "gh:unbraind/pm-jev#229","github_author:github-actions[bot]"
+created_at: "2026-12-29T11:27:51Z"
+updated_at: "2026-12-29T12:53:03.594Z"
+author: pm-github
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-12-29T11:27:51Z"
+github_link_only: false
+github_number: 229
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-12-29T11:32:06Z"
+github_url: "https://github.com/unbraind/pm-jev/issues/229"
+body: "<!-- pm-github-sync-status -->\n\npm CLI 2026.12.25 is newer than the newest host this pm-github release was tested with (2026.12.20); continuing. If the apply step fails, move the workflow pin to a newer pm-github release.\n\nFailing step: Preview GitHub to pm plan\nRun URL: https://github.com/unbraind/pm-jev/actions/runs/52508693770/attempts/1\nRules: none\n\n\n---\n\n### GitHub comments (2)\n\n> **@coderabbitai[bot]** (2026-12-29T11:28:08Z)\n>\n> <!-- coderabbit-ai-generated:v1 -->\n> \n> <!-- This is an auto-generated issue plan by CodeRabbit -->\n> <details>\n> <summary>🔗 Related PRs</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> unbraind/pm-jev#139 - Pin pm-github 2026.11.25 so the gated sync works with the installed pm CLI again [merged]\n> </dd>\n> </dl>\n> </details>\n> \n> ---\n> <details>\n> <summary>📝 Issue Planner</summary>\n> <dl>\n> <dd>\n> <br>\n> \n> <sub>Check the box below or use the `@coderabbitai plan` command to generate an implementation plan and prompts that you can use with your favorite coding assistant.</sub>\n> \n> - [ ] <!-- {\"checkboxId\":\"8d4f2b9c-3e1a-4f7c-a9b2-d5e8f1c4a7b9\"} --> Create Plan\n> </dd>\n> </dl>\n> </details>\n> \n> You can configure auto-planning by selecting labels in the issue_enrichment configuration.\n\n> **@unbraind** (2026-12-29T11:32:06Z)\n>\n> The [failed job](https://github.com/unbraind/pm-jev/actions/runs/52508693770/job/162448642059) installed Core 2026.12.25 with pm-github 2026.12.25. The `pm-github-closure-fence` stopped preview before import; no branch was published. With the reusable workflow pinned to pm-github `.29`, the distinct [PM Context run](https://github.com/unbraind/pm-context/actions/runs/52505033927) and [PM Review run](https://github.com/unbraind/pm-review/actions/runs/52505104916) passed preview, gated apply, no-op repeat, changelog policy and publication. Check the current caller pin against the confirmed recovery, and validate on a fresh gated run. Keep the closure fence enabled."
