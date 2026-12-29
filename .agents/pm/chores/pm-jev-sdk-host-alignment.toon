@@ -2,15 +2,19 @@ id: pm-jev-sdk-host-alignment
 title: Adopt pm-cli 2026.11.24 host-aligned SDK behaviour
 description: Migrate the pinned PM toolchain and align registered policy commands with the native host on plain trackers. Companion item pm-cli-website-spus.
 type: Chore
-status: in_progress
+status: closed
 priority: 2
 tags: []
 created_at: "2026-11-24T15:22:01.303Z"
-updated_at: "2026-11-24T20:36:46.157Z"
-assignee: codex-agent
-claim_principal: codex-agent
+updated_at: "2026-12-29T14:38:00.895Z"
+closed_at: "2026-12-29T14:38:00.870Z"
+completed_at: "2026-11-24T21:38:44.000Z"
 author: codex-agent
 acceptance_criteria: Pin the current first-party SDK toolchain with refreshed lockfiles.; Prove registered policy commands and typed refusals on plain trackers and preserve published dependency bullets.; Pass package release gates and verify the committed build.
+release: v2026.11.25
+resolution: "Duplicate of the entry for this item, which the changelog already lists. The package moved to pm CLI 2026.11.24 or newer, and the full npm and Bun release checks passed on Node.js 22 and 26 on main."
+expected_result: The acceptance criteria of this item are met on main.
+actual_result: "Checked on main on 2026-12-23: https://github.com/unbraind/pm-jev/actions/runs/47510641821 (checked 2026-12-25)"
 comments[3]{created_at,author,text}:
   "2026-11-24T18:52:21.185Z","harness:claude-code","Finished by the orchestrator after the agent's provider login was revoked mid-run. On pm-cli 2026.11.24 the host evaluates beforeMutation guards during preview as well as commit and passes actor and dry_run. dedupe.ts adapts the close guard: a preview (dry_run) neither records nor consumes a pending closure, and a pending closure is bound to the author that requested it, so another actor cannot consume it; receipt, revision and deadline are still checked on commit. Tests in dedupe, cost-policy, counterfactual and replay-command follow the declared options and the new guard context. All four changelog entry points pass --dependency-updates. Orchestrator gates on the committed tree: build, typecheck, lint, changelog:check, 59/59 in the four touched test files, the changelog-flag and release-workflow tests. The full npm and Bun release gates were not run locally: CI certifies them on the PR."
   "2026-11-24T19:41:14.530Z","harness:claude-code","Review follow-up (CodeRabbit on dedupe.ts): a closing receipt from another author could replace a live pending closure, after which the owner's close failed its author check and the other author could close with their own receipt. The guard now refuses a different author's closing receipt while a pending closure for the item is live (jev_stale_inference, the same in preview and commit); the owning author may record again, and an expired pending closure no longer blocks anyone. New test 'a pending closure cannot be replaced by another author's receipt until it expires' fails when the check is removed (revert proof run). The existing peer test now asserts that the peer's preview is refused too, instead of allowed: a preview that allows a write the commit refuses would be wrong. Build, typecheck, lint, 60/60 in the four touched test files."
@@ -30,4 +34,5 @@ tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,
 docs[2]{path,scope}:
   CHANGELOG.md,project
   docs/cost-sensitive-abstention.md,project
+close_reason: "Duplicate of the entry for this item, which the changelog already lists. The package moved to pm CLI 2026.11.24 or newer, and the full npm and Bun release checks passed on Node.js 22 and 26 on main."
 body: ""
