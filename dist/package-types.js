@@ -3,8 +3,9 @@ import { createEmptyExtensionRegistrationRegistry, getActiveExtensionRegistratio
  * Read every item of a project with the item types of all installed packages, and
  * nothing else of them.
  *
- * A client without extensions leaves out every item of a package type, and still
- * calls the list complete. The read runs in a scope of its own, so it starts no
+ * A client without extensions does not know the types of packages. Since pm 2026.12.30
+ * it refuses to list a project with such items (`list_source_incomplete`); older versions
+ * leave the items out without a word. The read runs in a scope of its own, so it starts no
  * hook of another package, and the running pm keeps its packages. Outside a
  * running pm there are no packages, and only the types of pm and of the project count.
  */

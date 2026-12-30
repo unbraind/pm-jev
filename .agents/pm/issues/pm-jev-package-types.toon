@@ -6,7 +6,7 @@ status: closed
 priority: 1
 tags: []
 created_at: "2026-12-29T05:12:37.747Z"
-updated_at: "2026-12-29T05:12:44.669Z"
+updated_at: "2026-12-30T20:20:31.803Z"
 closed_at: "2026-12-29T05:12:43.550Z"
 completed_at: "2026-12-29T05:12:43.550Z"
 author: claude-orchestrator
@@ -16,6 +16,8 @@ repro_steps: "Install a package with an item type, create such an item, run pm j
 resolution: "guard-create reads in a scope of its own with the item types of all installed packages. A current type that is not among the choices of the question is kept with the reason current_type_of_another_package. The question stays the same, so calibrations stay valid."
 expected_result: "The guard finds the item, and triage keeps its type"
 actual_result: "Two tests with a second package pass and fail with the earlier source. The seven test files of triage, guard and calibration pass."
+comments[1]{created_at,author,text}:
+  "2026-12-30T20:20:31.803Z",claude-orchestrator,"With pm 2026.12.30 a read without packages no longer leaves out items of a package type: it is refused with list_source_incomplete. guardCreate outside a running pm therefore refuses instead of comparing with an incomplete list. That fits its promise of a complete read, so only the test and the description changed (#236)."
 files[3]{path,scope}:
   index.ts,project
   package-types.ts,project
