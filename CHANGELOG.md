@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Closed
+
+- Closed: Daily gated issue sync is failing ([pm-jev-github-21e139da0658-229](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-github-21e139da0658-229.toon))
+
+### Dependencies
+
+- Bump the pm-toolchain group with 3 updates
+
 ## 2026.12.30 - 2026-12-30
 
 ### Fixed
