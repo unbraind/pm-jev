@@ -13,7 +13,7 @@ test("the guard before a create compares with items of package types and starts 
     server.setReply((_request, response) => { response.statusCode = 500; response.end("{}"); });
     const { marker } = await garden(fixture);
     const draft = { title: "Quasar photometry" };
-    assert.equal((await guardCreate(fixture.pmRoot, draft)).candidate_count, 0, "outside a running pm the type is unknown");
+    await assert.rejects(guardCreate(fixture.pmRoot, draft), { code: "list_source_incomplete" }, "outside a running pm the type is unknown, so the read is refused");
     await runWithActiveExtensions({ path: fixture.pmRoot }, async () => {
       const before = getActiveExtensionRegistrations();
       assert.equal((await guardCreate(fixture.pmRoot, draft)).candidate_count, 1);
