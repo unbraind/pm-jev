@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026.12.30 - 2026-12-30
 
 ### Fixed
 
@@ -12,6 +12,10 @@
 
 - Adopt the released reusable Daily Release caller ([pm-jev-release-caller-rollout](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/tasks/pm-jev-release-caller-rollout.toon)) (recorded late, declared release v2026.11.16)
 - Use the unbrained commit identity ([pm-jev-identity-unbrained](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/chores/pm-jev-identity-unbrained.toon)) (recorded late, declared release v2026.11.19)
+
+### Dependencies
+
+- Bump the pm-toolchain group with 3 updates ([#233](https://github.com/unbraind/pm-jev/pull/233))
 
 ## 2026.12.29 - 2026-12-29
 
