@@ -2,9 +2,14 @@
 
 ## Unreleased
 
+### Fixed
+
+- Make the pm-jev README useful before a model is installed ([pm-jev-readme-walk](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-readme-walk.toon))
+
 ### Dependencies
 
-- Bump minimatch from 11.0.12 to 11.0.31
+- Bump jscpd ([#240](https://github.com/unbraind/pm-jev/pull/240))
+- Bump minimatch from 11.0.12 to 11.0.31 ([#238](https://github.com/unbraind/pm-jev/pull/238))
 
 ## 2026.12.31 - 2026-12-31
 

@@ -1,69 +1,79 @@
 # pm-jev
 
-Typed, local-first System One decisions for [pm-cli](https://github.com/unbraind/pm-cli)
-items, using the official [TypeSafe JavaScript SDK](https://docs.typesafe.ai/sdk/javascript).
-Companion specification:
-`pm-cli-website-flnt`. Project management is context management: supply relevant item
-state, ask independent typed questions, and keep authorization and arithmetic in code.
+pm-jev lets a small decision model answer typed questions about [pm](https://github.com/unbraind/pm-cli) items: which type
+and priority fits, whether two items are duplicates, whether a text contains private data. It proposes, and code decides:
+ranking, thresholds, retries, deadlines and the history stay in pm.
 
-The default provider is local Ollama with `tev1:4b`. Jev is TypeSafe's System One
-model, not a coding or text-generation model. Code handles candidate ranking, priority
-mapping, probability thresholds, retries, deadlines and pm history. TypeSafe's RLCD
-training is separate from the pm-rl evaluation work.
+The default provider is local Ollama with `tev1:4b`. Jev is TypeSafe's System One model, not a coding or text-generation
+model. pm-jev uses the official [TypeSafe JavaScript SDK](https://docs.typesafe.ai/sdk/javascript). TypeSafe's RLCD training
+is separate from the pm-rl evaluation work.
 
-`pm-jev` is published on npm. On December 8, 2026, the registry's
-`latest` tag pointed to [version 2026.12.5](https://www.npmjs.com/package/pm-jev/v/2026.12.5).
+`pm-jev` is published on npm. The [npm package page](https://www.npmjs.com/package/pm-jev) lists the current version.
 
 ## Install and activate
 
-Use the `@unbrained/pm-cli` host SDK `>=2026.10.25` and Node.js `>=22.18.0`.
-Run activation commands from an initialized pm project (`pm init`).
-With a compatible host already installed, activate directly from the registry:
+You need `@unbrained/pm-cli` `>=2026.10.25` and Node.js `>=22.18.0`. Open a new terminal (Bash or Zsh, on Windows Git Bash
+or WSL) in a folder outside any pm project and any Git repository, and use it for every `bash` block. The demo works as
+`agent-a`, so the first line drops your own pm and model settings in this terminal only.
 
-```sh
-pm package install npm:pm-jev
-pm jev --help
+```bash
+unset PM_PATH PM_AUTHOR PM_JEV_BASE_URL PM_JEV_MODEL TYPESAFE_API_KEY
+mkdir pm-jev-demo && cd pm-jev-demo &&
+  pm init demo --author agent-a --defaults --agent-guidance skip &&
+  pm package install npm:pm-jev --project
 ```
 
-To install both packages as local dependencies, then activate the extension,
-choose npm or Bun:
+To repeat the guide, delete the `pm-jev-demo` folder it made, open a new terminal and start again with this block. In a
+project of your own, run only the last command.
 
-```sh
-npm install "@unbrained/pm-cli@>=2026.10.25" pm-jev
-npx --no-install pm package install ./node_modules/pm-jev
+`pm-jev` exports an SDK and has no standalone executable. As a dependency from npm or Bun, activate it with
+`pm package install ./node_modules/pm-jev --project`. Installing the npm package alone does not activate it.
 
-bun add "@unbrained/pm-cli@>=2026.10.25" pm-jev
-bunx --bun --no-install pm package install ./node_modules/pm-jev
+## Try it without a model
+
+The package brings recorded examples. These commands read them and call no model.
+
+```bash
+pm jev label-queue --input .agents/pm/extensions/pm-jev/examples/label-queue.json
+pm jev drift --cohorts .agents/pm/extensions/pm-jev/examples/calibration-drift.json
 ```
 
-To run the host without adding it as a project dependency, use npx or bunx:
+`label-queue` picks the two cases that a person should label first and shows how uncertain each one is and what it costs. `drift` compares recorded
+decisions with later labels and reports `status: "stable"`.
 
-```sh
-npx --package "@unbrained/pm-cli@>=2026.10.25" pm package install npm:pm-jev
-bunx --bun --package "@unbrained/pm-cli@>=2026.10.25" pm package install npm:pm-jev
-```
+Two more examples in the same folder show a refusal on purpose:
 
-`pm-jev` exports an SDK and has no standalone executable. Run npx or bunx
-against the pm host. Installing the npm package alone does not activate it.
+| Command | Exit | Reason |
+| --- | ---: | --- |
+| `pm jev validate --batch <folder>/joint-decisions.json` | 1 | One item cannot be a bug and a new feature. |
+| `pm jev replay --recording <folder>/policy-replay.json --policy-version intake-v2 --min-probability 0.9` | 2 | One of the two recordings has a gap. |
 
-For local inference, run Ollama with a decision-capable model and the
-`/v1/systemone` API. Pull the default model if needed:
+## Connect a model
 
-```sh
+For local inference, run Ollama with a decision-capable model and the `/v1/systemone` API. The first command downloads the
+default model.
+
+```text
 ollama pull tev1:4b
 pm jev doctor
 pm --json jev models
 ```
 
+`pm jev doctor` names what is missing and sends no item to the model.
+
 ## Test a locally packed build
 
 To verify a build from this checkout instead of the published package:
 
-```sh
+```text
 npm ci
 npm run build
 npm pack --ignore-scripts
-# In an initialized consuming project, substitute the version in the emitted filename:
+```
+
+In an initialized consuming project, put the version of the new file name in place of `VERSION`:
+
+```text
 npm install ./pm-jev-VERSION.tgz "@unbrained/pm-cli@>=2026.10.25"
 npx --no-install pm package install ./node_modules/pm-jev
 npx --no-install pm jev doctor
@@ -396,7 +406,7 @@ unattended deduplication. Preview proposals and inspect their evidence before ap
 Reproduce from a source checkout with local Ollama `tev1:4b`. Use disposable public
 fleet clones at the source commits listed in the receipt:
 
-```sh
+```text
 nice -n 15 node test/dedupe-calibration.acceptance.ts \
   <fleet-directory> <empty-scratch-directory> calibration/dedupe-report-v2.json
 ```
@@ -416,7 +426,7 @@ Only hashes, public item identities and measurements enter the published receipt
 Receipt regressions reject cross-split observation swaps even when aggregate metrics
 would stay unchanged.
 
-```sh
+```text
 node --test test/dedupe-evaluation.test.ts
 ```
 
@@ -460,7 +470,7 @@ outside this command's boundary.
 
 For a private or plain local tracker, explicitly opt in:
 
-```sh
+```text
 pm jev eval --task triage --local-unverified --from .agents/pm --sample 10
 pm jev calibrate --task triage --local-unverified \
   --from project-a/.agents/pm --from project-b/.agents/pm --sample 20
@@ -519,7 +529,7 @@ Private interruption receipts and local model replay also work with Git absent f
 
 Measure sensitivity with the same typed questions used by `jev ask`:
 
-```sh
+```text
 pm jev explain my-item-1a2b --questions examples/explanation-questions.json \
   --fields tags,title,description --max-calls 4 --json
 ```
@@ -542,7 +552,7 @@ and [packaged question example](examples/explanation-questions.json).
 Agents can declare the relative cost of false duplicates, wrong types and missed
 candidates, then select a measured proposal filter from fixed labelled scores:
 
-```sh
+```text
 pm jev policy --observations examples/cost-policy.json \
   --false-duplicate-cost 20 --wrong-type-cost 10 --missed-candidate-cost 1 --json
 ```
@@ -560,7 +570,7 @@ The command works without git or a model provider.
 Use at least two repositories with relevant ground truth. Run from the project
 that should receive the calibration; every `--from` is a read-only source:
 
-```sh
+```text
 nice -n 15 pm jev eval --task triage \
   --from fleet/pm-alpha/.agents/pm --from fleet/pm-beta/.agents/pm \
   --model tev1:4b --sample 40 --seed 20261018 --retrieval lexical --json
@@ -764,7 +774,7 @@ complete resumed cohorts.
 To repeat the comparison on these public trackers, keep their recorded commits
 and run each task serially:
 
-```sh
+```text
 for task in triage link; do
   nice -n 15 pm jev eval --task "$task" \
     --from fleet/pm-jev/.agents/pm --from fleet/pm-csv/.agents/pm \
@@ -872,7 +882,7 @@ any subsequent actions. Library inference itself never mutates a tracker.
 
 ## Verification and release boundary
 
-```sh
+```text
 npm test
 npm run coverage
 npm run typecheck
@@ -934,7 +944,7 @@ are advisory and do not change the provisional defaults automatically.
 
 Compare frozen minimized inputs before adopting a local policy or model:
 
-```sh
+```text
 pm jev replay --recording recording.json --policy-version intake-v2 --min-probability 0.9 --json
 pm jev replay --recording recording.json --policy-version intake-v2 --min-probability 0.9 --model tev1:4b
 ```
@@ -964,7 +974,7 @@ validated evaluation observations or replay comparison totals, separate attempte
 and completed calls, decision-model and total inference calls (including embedding
 batches), and the interruption reason. Inventory requests are not inference calls.
 
-```sh
+```text
 pm jev eval --task triage --from tracker/.agents/pm --local-unverified \
   --sample 10 --receipt .jev-receipts/eval.json --max-calls 5 --run-deadline-ms 60000 --json
 pm jev replay --recording recording.json --policy-version candidate-v2 \
@@ -1010,7 +1020,7 @@ reusable workflow calls, requires the exact repository `unbraind/pm-jev`.
 Compare operating populations and later explicit labels with a frozen calibration
 cohort, without inference or tracker writes:
 
-```sh
+```text
 pm jev drift --cohorts examples/calibration-drift.json --json
 ```
 
@@ -1029,7 +1039,7 @@ Count-derived policy cutoffs use [shared exact rational arithmetic](docs/exact-c
 
 Validate selected typed answers together before applying proposals:
 
-```sh
+```text
 pm jev validate --batch examples/joint-decisions.json --json
 ```
 
@@ -1053,7 +1063,7 @@ Fitted and applied cutoffs share [one threshold domain](docs/threshold-domain.md
 
 ## Budgeted human labeling queues
 
-```sh
+```text
 pm jev label-queue --input examples/label-queue.json
 pm jev label-queue --input examples/label-queue.json --json
 ```
