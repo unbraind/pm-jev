@@ -27,7 +27,8 @@ To repeat the guide, delete the `pm-jev-demo` folder it made, open a new termina
 project of your own, run only the last command.
 
 `pm-jev` exports an SDK and has no standalone executable. As a dependency from npm or Bun, activate it with
-`pm package install ./node_modules/pm-jev --project`. Installing the npm package alone does not activate it.
+`pm package install ./node_modules/pm-jev --project`. If pm is a dependency of the project too, start it with
+`npx --no-install pm` or `bunx --bun --no-install pm`. Installing the npm package alone does not activate it.
 
 ## Try it without a model
 
@@ -41,12 +42,12 @@ pm jev drift --cohorts .agents/pm/extensions/pm-jev/examples/calibration-drift.j
 `label-queue` picks the two cases that a person should label first and shows how uncertain each one is and what it costs. `drift` compares recorded
 decisions with later labels and reports `status: "stable"`.
 
-Two more examples in the same folder show a refusal on purpose:
+Two more examples show a refusal on purpose:
 
 | Command | Exit | Reason |
 | --- | ---: | --- |
-| `pm jev validate --batch <folder>/joint-decisions.json` | 1 | One item cannot be a bug and a new feature. |
-| `pm jev replay --recording <folder>/policy-replay.json --policy-version intake-v2 --min-probability 0.9` | 2 | One of the two recordings has a gap. |
+| `pm jev validate --batch .agents/pm/extensions/pm-jev/examples/joint-decisions.json` | 1 | One item cannot be a bug and a new feature. |
+| `pm jev replay --recording .agents/pm/extensions/pm-jev/examples/policy-replay.json --policy-version intake-v2 --min-probability 0.9` | 2 | One of the two recordings has a gap. |
 
 ## Connect a model
 
