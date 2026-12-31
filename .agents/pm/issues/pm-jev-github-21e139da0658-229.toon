@@ -6,17 +6,18 @@ status: closed
 priority: 2
 tags[2]: "gh:unbraind/pm-jev#229","github_author:github-actions[bot]"
 created_at: "2026-12-29T11:27:51Z"
-updated_at: "2026-12-30T10:56:29.828Z"
+updated_at: "2026-12-31T11:14:45.410Z"
 closed_at: "2026-12-29T12:54:11Z"
 completed_at: "2026-12-29T12:54:11Z"
 author: pm-github
+release: v2026.12.31
 close_reason: "Closed on GitHub as completed on 2026-12-29T12:54:11Z"
 github_close_reason: "Closed on GitHub as completed on 2026-12-29T12:54:11Z"
 github_closed_at: "2026-12-29T12:54:11Z"
 github_created_at: "2026-12-29T11:27:51Z"
 github_link_only: false
 github_number: 229
-github_release: ""
+github_release: v2026.12.31
 github_state: closed
 github_state_reason: completed
 github_updated_at: "2026-12-29T12:54:11Z"
