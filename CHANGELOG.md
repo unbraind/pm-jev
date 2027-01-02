@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Require pm 2026.11.2, because older versions cannot install the package ([pm-jev-minimum-pm](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-minimum-pm.toon))
+
 ### Security
 
 - Use a patched glob in the coverage tool ([pm-jev-glob-15](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/chores/pm-jev-glob-15.toon))

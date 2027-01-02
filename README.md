@@ -12,7 +12,7 @@ is separate from the pm-rl evaluation work.
 
 ## Install and activate
 
-You need `@unbrained/pm-cli` `>=2026.10.25` and Node.js `>=22.18.0`. Open a new terminal (Bash or Zsh, on Windows Git Bash
+You need `@unbrained/pm-cli` `>=2026.11.2` and Node.js `>=22.18.0`. Open a new terminal (Bash or Zsh, on Windows Git Bash
 or WSL) in a folder outside any pm project and any Git repository, and use it for every `bash` block. The demo works as
 `agent-a`, so the first line drops your own pm and model settings in this terminal only.
 
@@ -75,7 +75,7 @@ npm pack --ignore-scripts
 In an initialized consuming project, put the version of the new file name in place of `VERSION`:
 
 ```text
-npm install ./pm-jev-VERSION.tgz "@unbrained/pm-cli@>=2026.10.25"
+npm install ./pm-jev-VERSION.tgz "@unbrained/pm-cli@>=2026.11.2"
 npx --no-install pm package install ./node_modules/pm-jev
 npx --no-install pm jev doctor
 ```

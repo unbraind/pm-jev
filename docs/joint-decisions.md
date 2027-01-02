@@ -47,7 +47,7 @@ and `validateJointReportNumbers`. Both entry points call the same strict parser
 and validator. Producer question normalization comes from
 `parseQuestionsDocument`; raw results use the same `validateAnswers` as inference.
 The validator snapshots its input before any asynchronous host read.
-The declared host floor is pm-cli 2026.10.25, matching the verified public graph
+The declared host floor is pm-cli 2026.11.2, matching the verified public graph
 integrity surface; the development SDK pin remains unchanged.
 
 ## Document and predicate semantics

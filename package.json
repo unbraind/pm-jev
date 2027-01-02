@@ -89,7 +89,7 @@
     "@typesafe-ai/sdk": "^0.7.0"
   },
   "peerDependencies": {
-    "@unbrained/pm-cli": ">=2026.10.25"
+    "@unbrained/pm-cli": ">=2026.11.2"
   },
   "devDependencies": {
     "@babel/eslint-parser": "8.1.8",
