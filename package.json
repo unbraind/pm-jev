@@ -1,6 +1,6 @@
 {
   "name": "pm-jev",
-  "version": "2027.1.1",
+  "version": "2027.1.2",
   "description": "Typed, local-first System One decisions for pm-cli items (Jev-style models via @typesafe-ai/sdk)",
   "repository": {
     "type": "git",
