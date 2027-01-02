@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- Name pm 2026.11.2 as the oldest supported version ([pm-jev-minimum-pm](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-minimum-pm.toon))
+- Require pm 2026.11.2, because older versions cannot install the package ([pm-jev-minimum-pm](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-minimum-pm.toon))
 
 ### Security
 
