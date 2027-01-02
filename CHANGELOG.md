@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Name pm 2026.11.2 as the oldest supported version ([pm-jev-minimum-pm](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/issues/pm-jev-minimum-pm.toon))
+
 ### Security
 
 - Use a patched glob in the coverage tool ([pm-jev-glob-15](https://github.com/unbraind/pm-jev/blob/main/.agents/pm/chores/pm-jev-glob-15.toon))
